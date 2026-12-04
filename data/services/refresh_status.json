@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-03T00:35:04+00:00",
+  "checked_at": "2026-12-04T03:17:15+00:00",
   "interval_hours": 24,
-  "next_check": "2026-12-04T00:35:04+00:00",
+  "next_check": "2026-12-05T03:17:15+00:00",
   "services": {
     "epassport": {
-      "last_checked": "2026-12-03T00:32:09+00:00",
+      "last_checked": "2026-12-04T03:14:21+00:00",
       "status": "changed",
       "changed_urls": [
         "https://epassport.gov.bd/instructions/instructions"
@@ -16,11 +16,11 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://epassport.gov.bd/instructions/instructions": "08b46b81973b7da4e581a9207be3e12a8a06848570d03d866ef157727ff6d62e"
+        "https://epassport.gov.bd/instructions/instructions": "1fd093a1341b42ddf1fd2e24d1905a297cab4628cdba0bc075b9d1b4997df591"
       }
     },
     "birth_registration": {
-      "last_checked": "2026-12-03T00:34:42+00:00",
+      "last_checked": "2026-12-04T03:16:53+00:00",
       "status": "changed",
       "changed_urls": [
         "https://everify.bdris.gov.bd"
@@ -38,12 +38,12 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://everify.bdris.gov.bd": "77f7ddd653c4b503d3c9987976722486dc158c2eae331980b37e6cb9441bdc20",
+        "https://everify.bdris.gov.bd": "2e072d888e8129f6e2c78fdbe3ef661138fb7691494c6c2b64d9e8b6adadb8f5",
         "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065"
       }
     },
     "nid": {
-      "last_checked": "2026-12-03T00:34:43+00:00",
+      "last_checked": "2026-12-04T03:16:54+00:00",
       "status": "changed",
       "changed_urls": [
         "https://ecs.gov.bd/"
@@ -58,27 +58,28 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://ecs.gov.bd/": "a1b868c76758f70802fcf20bb7ede6537e193d2e50272d1af58965cff59a2c49"
+        "https://ecs.gov.bd/": "d862702c4513c50f273d3827a9369bafc9888f77d70f9010a0de5bcbc05895c6"
       }
     },
     "driving_licence": {
-      "last_checked": "2026-12-03T00:34:47+00:00",
-      "status": "partial",
-      "changed_urls": [],
-      "unreachable_urls": [
+      "last_checked": "2026-12-04T03:16:58+00:00",
+      "status": "changed",
+      "changed_urls": [
         "https://bsp.brta.gov.bd/drivingLicense",
+        "https://bsp.brta.gov.bd/",
         "https://bsp.brta.gov.bd/feeCalculator"
       ],
+      "unreachable_urls": [],
       "skipped_urls": [],
       "pending_review": true,
       "hashes": {
-        "https://bsp.brta.gov.bd/drivingLicense": "0b744e30060d3c2224b8a14e69a7968a23904d1049702b51a9c5f2c373ba2253",
-        "https://bsp.brta.gov.bd/": "1091c5272465e31ecc2d76cae36f4c83640c9e991445f530dd9347276782c156",
-        "https://bsp.brta.gov.bd/feeCalculator": "4838405fe6d7aa4b06406591c3f97525d8f7954aebd953f260506d192e7f3733"
+        "https://bsp.brta.gov.bd/drivingLicense": "1e0939efcff4f89dc85254e4c04173ff1bf0f08234a63416c670801856a1e28e",
+        "https://bsp.brta.gov.bd/": "bef1855dd15c2403f35124cf6080d41abcd3a09284a27a4da6ee9d43c73bc6b4",
+        "https://bsp.brta.gov.bd/feeCalculator": "f8d7509a6821843d661a9b54b9d736c468e5e8213f9def2f901655fa8f236e26"
       }
     },
     "death_registration": {
-      "last_checked": "2026-12-03T00:35:03+00:00",
+      "last_checked": "2026-12-04T03:17:15+00:00",
       "status": "changed",
       "changed_urls": [
         "https://everify.bdris.gov.bd/UDRNVerification"
@@ -93,12 +94,12 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://everify.bdris.gov.bd/UDRNVerification": "e1a3cf792ef862715d47b0a003291b5e6293067e65612d842ff6d7e3b3583724",
+        "https://everify.bdris.gov.bd/UDRNVerification": "f646e45403b135b06f99f23574f3fb61b8180c396215899d58695ed0db44f47d",
         "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065"
       }
     },
     "land_mutation": {
-      "last_checked": "2026-12-03T00:35:04+00:00",
+      "last_checked": "2026-12-04T03:17:15+00:00",
       "status": "unchanged",
       "changed_urls": [],
       "unreachable_urls": [],
