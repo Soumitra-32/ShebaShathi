@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-25T09:03:20+00:00",
+  "checked_at": "2026-12-26T08:44:23+00:00",
   "interval_hours": 24,
-  "next_check": "2026-12-26T09:03:20+00:00",
+  "next_check": "2026-12-27T08:44:23+00:00",
   "services": {
     "epassport": {
-      "last_checked": "2026-12-25T09:02:52+00:00",
+      "last_checked": "2026-12-26T08:41:25+00:00",
       "status": "changed",
       "changed_urls": [
         "https://epassport.gov.bd/instructions/instructions"
@@ -16,38 +16,32 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://epassport.gov.bd/instructions/instructions": "0ce2d2f1ac82b9d187d79de3ef11e32cd92c3b270913b4cead3a209322f10d3d"
+        "https://epassport.gov.bd/instructions/instructions": "08533bd17f214dca45bea3148f9e28f95e2f67f4a64db0dd3d115322c8069016"
       }
     },
     "birth_registration": {
-      "last_checked": "2026-12-25T09:03:05+00:00",
+      "last_checked": "2026-12-26T08:44:00+00:00",
       "status": "partial",
       "changed_urls": [],
       "unreachable_urls": [
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"
+      ],
+      "skipped_urls": [
         "https://bdris.gov.bd/",
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100",
         "https://bdris.gov.bd/br/application",
         "https://bdris.gov.bd/br/correction",
         "https://bdris.gov.bd/application/print",
         "https://bdris.gov.bd/br/reprint/add",
         "https://bdris.gov.bd/br/application/status"
       ],
-      "skipped_urls": [
-        "https://everify.bdris.gov.bd"
-      ],
       "pending_review": true,
       "hashes": {
-        "https://bdris.gov.bd/": "",
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065",
-        "https://bdris.gov.bd/br/application": "",
-        "https://bdris.gov.bd/br/correction": "",
-        "https://bdris.gov.bd/application/print": "",
-        "https://bdris.gov.bd/br/reprint/add": "",
-        "https://bdris.gov.bd/br/application/status": ""
+        "https://everify.bdris.gov.bd": "92d69ea8f454b7dda83184e83526944311b82e3480bb8d4e8347f3b8bba3b578",
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065"
       }
     },
     "nid": {
-      "last_checked": "2026-12-25T09:03:10+00:00",
+      "last_checked": "2026-12-26T08:44:01+00:00",
       "status": "changed",
       "changed_urls": [
         "https://ecs.gov.bd/"
@@ -62,11 +56,11 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://ecs.gov.bd/": "54d223755eed08cbb803c9e075875d3922b438ac714221ab26bae43037fcdcc2"
+        "https://ecs.gov.bd/": "761d3b2c11bf5bd8d14f2d67341f4009ff1c9621384bb820c8d3a701b83149dd"
       }
     },
     "driving_licence": {
-      "last_checked": "2026-12-25T09:03:15+00:00",
+      "last_checked": "2026-12-26T08:44:05+00:00",
       "status": "changed",
       "changed_urls": [
         "https://bsp.brta.gov.bd/drivingLicense",
@@ -77,34 +71,31 @@
       "skipped_urls": [],
       "pending_review": true,
       "hashes": {
-        "https://bsp.brta.gov.bd/drivingLicense": "0313b3ddc965cac5176d36920df2c20cd1d7455ed512562947b505883945de16",
-        "https://bsp.brta.gov.bd/": "b289f0b0d12d3b6389e5a1c778a07fe945713070acf7bc6482901b20550a468d",
-        "https://bsp.brta.gov.bd/feeCalculator": "1048966fcce9ae90eec653a1de8a9bb725ee36ea1ba7d8017d5aa0b1ef98fd98"
+        "https://bsp.brta.gov.bd/drivingLicense": "2e1b0007576347e7b573b222e36809bcff303bbc0c58412f7eb588cf786b297f",
+        "https://bsp.brta.gov.bd/": "8242e52c3ae08c939b7c6b9f93eee6b435b0c59ac77073cc332d672755ba5186",
+        "https://bsp.brta.gov.bd/feeCalculator": "bf45470d91ac9ddc1bfb4e1e345702142da41624b6149afa05b6ff0612c9723b"
       }
     },
     "death_registration": {
-      "last_checked": "2026-12-25T09:03:20+00:00",
+      "last_checked": "2026-12-26T08:44:22+00:00",
       "status": "partial",
       "changed_urls": [],
       "unreachable_urls": [
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"
+      ],
+      "skipped_urls": [
         "https://bdris.gov.bd/dr/application",
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100",
         "https://bdris.gov.bd/dr/correction",
         "https://bdris.gov.bd/dr/reprint/add"
       ],
-      "skipped_urls": [
-        "https://everify.bdris.gov.bd/UDRNVerification"
-      ],
       "pending_review": true,
       "hashes": {
-        "https://bdris.gov.bd/dr/application": "",
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065",
-        "https://bdris.gov.bd/dr/correction": "",
-        "https://bdris.gov.bd/dr/reprint/add": ""
+        "https://everify.bdris.gov.bd/UDRNVerification": "92d69ea8f454b7dda83184e83526944311b82e3480bb8d4e8347f3b8bba3b578",
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065"
       }
     },
     "land_mutation": {
-      "last_checked": "2026-12-25T09:03:20+00:00",
+      "last_checked": "2026-12-26T08:44:23+00:00",
       "status": "unchanged",
       "changed_urls": [],
       "unreachable_urls": [],
