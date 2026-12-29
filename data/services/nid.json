@@ -71,13 +71,25 @@
       "last_verified": "2026-10-17"
     }
   ],
+  "quick_answers": [
+    {
+      "id": "minimum_age",
+      "verified": true,
+      "last_verified": "2026-12-25",
+      "answer_bn": "বয়স ১৬ বছর পূর্ণ হলে NID নিবন্ধনের আবেদন করা যায়। নির্বাচন কমিশন ২২ ফেব্রুয়ারি ২০২৬-এর পরিপত্রে ১৬ ও ১৭ বছর বয়সীদের নিবন্ধনের সিদ্ধান্ত জানিয়েছে।",
+      "answer_en": "You can apply for NID registration once you have turned 16. The Election Commission announced registration for 16- and 17-year-olds in a circular dated 22 February 2026.",
+      "sources": [
+        {"label_bn": "নির্বাচন কমিশন: ভোটার নিবন্ধন পরিপত্র", "label_en": "Election Commission: registration circulars", "url": "https://ecs.gov.bd/category/circular-and-others-for-voter-registration"}
+      ]
+    }
+  ],
   "tasks": [
     {
       "id": "new_registration",
       "label_bn": "নতুন NID নিবন্ধন",
       "label_en": "New NID registration",
       "questions": [
-        {"field": "age", "type": "number", "required": true, "min": 10, "max": 120, "label_bn": "আবেদনকারীর বয়স (বছর)", "label_en": "Applicant's age (years)"}
+        {"field": "age", "type": "number", "required": true, "min": 16, "min_note_bn": "NID নিবন্ধনের জন্য বয়স ১৬ বছর পূর্ণ হতে হবে।", "min_note_en": "You must have turned 16 to register for an NID.", "max": 120, "label_bn": "আবেদনকারীর বয়স (বছর)", "label_en": "Applicant's age (years)"}
       ],
       "documents": [
         {"id": "printed_online_form", "required": true, "conditions": []},

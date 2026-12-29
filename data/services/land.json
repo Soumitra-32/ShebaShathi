@@ -81,6 +81,28 @@
       "last_verified": "2026-11-05"
     }
   ],
+  "quick_answers": [
+    {
+      "id": "payment",
+      "verified": true,
+      "last_verified": "2026-11-05",
+      "answer_bn": "নামজারির আবেদন ফি ও নোটিশ জারি ফি আবেদন জমা দেওয়ার সময় সরকারি পোর্টালে একসাথে পরিশোধ করতে হয়। অনুমোদনের পর ডি.সি.আর. ফি অনলাইনে পরিশোধ করতে হয়।",
+      "answer_en": "For land mutation, pay the application fee and notice issuance fee together on the official portal when you submit. After approval, pay the DCR fee online.",
+      "sources": [
+        {"label_bn": "ই-নামজারি: ব্যবহার নির্দেশিকা", "label_en": "e-Mutation: user guide", "url": "https://mutation.land.gov.bd/nirdeshika"}
+      ]
+    },
+    {
+      "id": "record_correction",
+      "verified": true,
+      "last_verified": "2026-12-25",
+      "answer_bn": "খতিয়ানে নাম বা ঠিকানার বানানের মতো করণিক ভুল থাকলে উপজেলা বা সার্কেল ভূমি অফিসে সহকারী কমিশনার (ভূমি)-এর কাছে আবেদন করুন। কী ভুল হয়েছে লিখে স্বাক্ষর করুন, NID ও অন্য কাগজপত্রের সত্যায়িত কপি দিন এবং নির্ধারিত কোর্ট ফি দিন। আবেদনের দিনই মিস কেস নম্বরসহ প্রাপ্তিস্বীকারপত্র দেওয়ার কথা, আর সিদ্ধান্ত হওয়ার কথা সর্বোচ্চ ৯০ কার্যদিবসে। সংশোধনে অন্য কারও মালিকানা বদলে গেলে বা কেউ আপত্তি করলে সহকারী কমিশনার (ভূমি) সংশোধন করতে পারেন না; তখন সেটি দেওয়ানি বিরোধ।",
+      "answer_en": "For a clerical mistake in a khatian, such as a misspelt name or address, apply to the Assistant Commissioner (Land) at your upazila or circle land office. Explain the mistake, sign the application, attach attested copies of your NID and other papers, and pay the set court fee. You should get a receipt with a case number the same day and a decision within 90 working days. If the correction would change someone else's ownership, or someone objects, this office cannot make it, because it is then a civil dispute.",
+      "sources": [
+        {"label_bn": "ভূমি মন্ত্রণালয়: রেকর্ড সংশোধনের পরিপত্র", "label_en": "Land Ministry: record correction circulars", "url": "https://minland.gov.bd/pages/static-pages/694032df35ce18e1c0563b8d"}
+      ]
+    }
+  ],
   "tasks": [
     {
       "id": "new_mutation",

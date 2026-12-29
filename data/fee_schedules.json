@@ -1,7 +1,7 @@
 {
-  "catalog_version": "2026-11-05",
+  "catalog_version": "2026-12-25",
   "currency": "BDT",
-  "last_updated": "2026-11-05",
+  "last_updated": "2026-12-25",
   "notes_bn": "এখানে শুধু যাচাই করা সরকারি ফির তালিকা আছে। প্রতিটি সেবার উৎস ও যাচাইয়ের তারিখ দেওয়া আছে; চূড়ান্ত অঙ্ক সরকারি পোর্টালে নিশ্চিত করুন।",
   "notes_en": "Only verified official fee schedules are listed. Each service shows its source and verification date; confirm the final amount on the official portal.",
   "services": [
@@ -191,10 +191,10 @@
       "authority_bn": "বাংলাদেশ রোড ট্রান্সপোর্ট অথরিটি (BRTA)",
       "authority_en": "Bangladesh Road Transport Authority (BRTA)",
       "available": true,
-      "source_url": "https://bsp.brta.gov.bd/drivingLicense",
-      "last_verified": "2026-10-17",
-      "scope_note_bn": "সরকারি BRTA পাতায় প্রকাশিত ফি। চূড়ান্ত অঙ্ক BRTA ফি ক্যালকুলেটরে যাচাই করুন; এখানে কোনো ডেলিভারি বা তৃতীয় পক্ষের সেবা ফি অন্তর্ভুক্ত নয়।",
-      "scope_note_en": "Fees published on the official BRTA page. Confirm the final amount in the BRTA fee calculator; no delivery or third-party service charge is included here.",
+      "source_url": "https://brta.gov.bd/pages/static-pages/6addd34265d13e4ec446546c",
+      "last_verified": "2026-12-24",
+      "scope_note_bn": "BRTA-এর সেবা মূল্যের তালিকা অনুযায়ী ভ্যাটসহ ফি; স্মার্ট কার্ড, নবায়ন ও ডুপ্লিকেটের অঙ্কে ৬০ টাকা ডাক খরচ ধরা আছে। পেশাদার নবায়নে প্রতিবার দক্ষতা যাচাই পরীক্ষার ফি ২৩০ টাকা আলাদাভাবে দিতে হয়। আবেদন ও ফি পরিশোধ bsp.brta.gov.bd-এ অনলাইনে করতে হয়।",
+      "scope_note_en": "Fees from the BRTA service price list, including VAT; the smart card, renewal and duplicate totals include BDT 60 postage. A professional renewal also needs a separate BDT 230 skill-test fee each time. Apply and pay online at bsp.brta.gov.bd.",
       "parameters": [
         {
           "id": "service_type",
@@ -211,12 +211,12 @@
         {
           "id": "learner_category",
           "type": "select",
-          "label_bn": "লাইসেন্সের ক্যাটাগরি",
-          "label_en": "Licence category",
+          "label_bn": "কয়টি যানের ক্যাটাগরি",
+          "label_en": "Number of vehicle categories",
           "applies_when": {"service_type": "learner"},
           "options": [
-            {"value": "1", "label_bn": "১ ক্যাটাগরি", "label_en": "Category 1"},
-            {"value": "2", "label_bn": "২ ক্যাটাগরি", "label_en": "Category 2"}
+            {"value": "1", "label_bn": "১টি ক্যাটাগরি", "label_en": "1 category"},
+            {"value": "2", "label_bn": "২টি ক্যাটাগরি", "label_en": "2 categories"}
           ]
         },
         {
@@ -250,8 +250,8 @@
           "min": 0,
           "max": 10,
           "default": 0,
-          "hint_bn": "মেয়াদোত্তীর্ণের ১৫ দিনের মধ্যে নবায়নে জরিমানা লাগে না। প্রতি বছরের জন্য ২০০ টাকা জরিমানা যোগ হয়।",
-          "hint_en": "No penalty within 15 days of expiry. BDT 200 is added for each year after that."
+          "hint_bn": "মেয়াদোত্তীর্ণের ১৫ দিনের মধ্যে নবায়নে অতিরিক্ত ফি লাগে না। এরপর প্রতি বছরের জন্য বিলম্ব ফি ও ভ্যাটসহ ৫১৮ টাকা যোগ হয়।",
+          "hint_en": "No extra fee within 15 days of expiry. After that, BDT 518 (late fee and VAT included) is added for each year."
         }
       ],
       "fee_rules": [
@@ -259,91 +259,112 @@
           "id": "brta-learner-category-1",
           "selection": {"service_type": "learner", "learner_category": "1"},
           "components": [
-            {"id": "base", "label_bn": "লার্নার ফি", "label_en": "Learner fee", "amount": 345}
+            {"id": "lic", "label_bn": "লাইসেন্স ফি", "label_en": "Licence fee", "amount": 250},
+            {"id": "test", "label_bn": "দক্ষতা যাচাই পরীক্ষার ফি", "label_en": "Skill-test fee", "amount": 200},
+            {"id": "vat", "label_bn": "ভ্যাট", "label_en": "VAT", "amount": 68}
           ],
-          "total": 345,
-          "notes_bn": "১ ক্যাটাগরি লার্নার/শিক্ষানবিশ লাইসেন্সের ফি।",
-          "notes_en": "Category 1 learner/apprentice licence fee."
+          "total": 518,
+          "notes_bn": "১টি যানের ক্যাটাগরির লার্নার লাইসেন্স (মেয়াদ ৬ মাস) ও দক্ষতা যাচাই পরীক্ষার ফি।",
+          "notes_en": "Learner licence (valid 6 months) and skill test for one vehicle category."
         },
         {
           "id": "brta-learner-category-2",
           "selection": {"service_type": "learner", "learner_category": "2"},
           "components": [
-            {"id": "base", "label_bn": "লার্নার ফি", "label_en": "Learner fee", "amount": 518}
+            {"id": "lic", "label_bn": "লাইসেন্স ফি", "label_en": "Licence fee", "amount": 250},
+            {"id": "test", "label_bn": "দক্ষতা যাচাই পরীক্ষার ফি", "label_en": "Skill-test fee", "amount": 400},
+            {"id": "vat", "label_bn": "ভ্যাট", "label_en": "VAT", "amount": 98}
           ],
-          "total": 518,
-          "notes_bn": "২ ক্যাটাগরি লার্নার/শিক্ষানবিশ লাইসেন্সের ফি।",
-          "notes_en": "Category 2 learner/apprentice licence fee."
+          "total": 748,
+          "notes_bn": "২টি যানের ক্যাটাগরির লার্নার লাইসেন্স (মেয়াদ ৬ মাস) ও দক্ষতা যাচাই পরীক্ষার ফি।",
+          "notes_en": "Learner licence (valid 6 months) and skill tests for two vehicle categories."
         },
         {
           "id": "brta-smart-card-non-professional",
           "selection": {"service_type": "smart_card", "professional": "no"},
           "components": [
-            {"id": "base", "label_bn": "স্মার্ট কার্ড ফি", "label_en": "Smart card fee", "amount": 2300}
+            {"id": "lic", "label_bn": "লাইসেন্স ফি", "label_en": "Licence fee", "amount": 3000},
+            {"id": "app", "label_bn": "আবেদন ফি", "label_en": "Application fee", "amount": 300},
+            {"id": "card", "label_bn": "স্মার্ট কার্ড ফি", "label_en": "Smart card fee", "amount": 610},
+            {"id": "vat", "label_bn": "ভ্যাট", "label_en": "VAT", "amount": 587},
+            {"id": "post", "label_bn": "ডাক খরচ", "label_en": "Postage", "amount": 60}
           ],
-          "total": 2300,
-          "notes_bn": "প্রথমবারের অপেশাদার স্মার্ট কার্ড ড্রাইভিং লাইসেন্সের ফি।",
-          "notes_en": "First-time non-professional smart-card driving licence fee."
+          "total": 4557,
+          "notes_bn": "প্রথমবারের অপেশাদার স্মার্ট কার্ড ড্রাইভিং লাইসেন্স; মেয়াদ ১০ বছর।",
+          "notes_en": "First non-professional smart-card driving licence, valid for 10 years."
         },
         {
           "id": "brta-smart-card-professional",
           "selection": {"service_type": "smart_card", "professional": "yes"},
           "components": [
-            {"id": "base", "label_bn": "স্মার্ট কার্ড ফি", "label_en": "Smart card fee", "amount": 1438}
+            {"id": "lic", "label_bn": "লাইসেন্স ফি", "label_en": "Licence fee", "amount": 1500},
+            {"id": "app", "label_bn": "আবেদন ফি", "label_en": "Application fee", "amount": 300},
+            {"id": "card", "label_bn": "স্মার্ট কার্ড ফি", "label_en": "Smart card fee", "amount": 610},
+            {"id": "vat", "label_bn": "ভ্যাট", "label_en": "VAT", "amount": 362},
+            {"id": "post", "label_bn": "ডাক খরচ", "label_en": "Postage", "amount": 60}
           ],
-          "total": 1438,
-          "notes_bn": "প্রথমবারের পেশাদার স্মার্ট কার্ড ড্রাইভিং লাইসেন্সের ফি।",
-          "notes_en": "First-time professional smart-card driving licence fee."
+          "total": 2832,
+          "notes_bn": "প্রথমবারের পেশাদার স্মার্ট কার্ড ড্রাইভিং লাইসেন্স; মেয়াদ ৫ বছর।",
+          "notes_en": "First professional smart-card driving licence, valid for 5 years."
         },
         {
           "id": "brta-renewal-non-professional",
           "selection": {"service_type": "renewal", "professional": "no"},
           "components": [
-            {"id": "base", "label_bn": "নবায়ন ফি", "label_en": "Renewal fee", "amount": 2185}
+            {"id": "ren", "label_bn": "নবায়ন ফি", "label_en": "Renewal fee", "amount": 3000},
+            {"id": "card", "label_bn": "স্মার্ট কার্ড ফি", "label_en": "Smart card fee", "amount": 610},
+            {"id": "vat", "label_bn": "ভ্যাট", "label_en": "VAT", "amount": 542},
+            {"id": "post", "label_bn": "ডাক খরচ", "label_en": "Postage", "amount": 60}
           ],
-          "total": 2185,
+          "total": 4212,
           "variable_components": [
             {
               "id": "late_penalty",
-              "label_bn": "বিলম্বের জরিমানা (প্রতি বছর)",
-              "label_en": "Late renewal penalty (per year)",
-              "amount_per_unit": 200,
+              "label_bn": "মেয়াদোত্তীর্ণ বছরের ফি (বিলম্ব ফি ও ভ্যাটসহ)",
+              "label_en": "Fee for expired years (late fee and VAT included)",
+              "amount_per_unit": 518,
               "unit_field": "years_late",
               "min_units": 1
             }
           ],
-          "notes_bn": "মেয়াদোত্তীর্ণের ১৫ দিনের মধ্যে অপেশাদার লাইসেন্স নবায়নের ফি। এর বেশি সময় পার হলে প্রতি বছর ২০০ টাকা জরিমানা যোগ হয়।",
-          "notes_en": "Non-professional licence renewal within 15 days of expiry. After that, BDT 200 is added for each year."
+          "notes_bn": "অপেশাদার লাইসেন্স ১০ বছরের জন্য নবায়ন, মেয়াদোত্তীর্ণের ১৫ দিনের মধ্যে। এরপর প্রতি বছরের জন্য ৫১৮ টাকা যোগ হয়।",
+          "notes_en": "Non-professional renewal for 10 years, within 15 days of expiry. After that, BDT 518 is added for each year."
         },
         {
           "id": "brta-renewal-professional",
           "selection": {"service_type": "renewal", "professional": "yes"},
           "components": [
-            {"id": "base", "label_bn": "নবায়ন ফি", "label_en": "Renewal fee", "amount": 1323}
+            {"id": "ren", "label_bn": "নবায়ন ফি", "label_en": "Renewal fee", "amount": 1500},
+            {"id": "card", "label_bn": "স্মার্ট কার্ড ফি", "label_en": "Smart card fee", "amount": 610},
+            {"id": "vat", "label_bn": "ভ্যাট", "label_en": "VAT", "amount": 317},
+            {"id": "post", "label_bn": "ডাক খরচ", "label_en": "Postage", "amount": 60}
           ],
-          "total": 1323,
+          "total": 2487,
           "variable_components": [
             {
               "id": "late_penalty",
-              "label_bn": "বিলম্বের জরিমানা (প্রতি বছর)",
-              "label_en": "Late renewal penalty (per year)",
-              "amount_per_unit": 200,
+              "label_bn": "মেয়াদোত্তীর্ণ বছরের ফি (বিলম্ব ফি ও ভ্যাটসহ)",
+              "label_en": "Fee for expired years (late fee and VAT included)",
+              "amount_per_unit": 518,
               "unit_field": "years_late",
               "min_units": 1
             }
           ],
-          "notes_bn": "মেয়াদোত্তীর্ণের ১৫ দিনের মধ্যে পেশাদার লাইসেন্স নবায়নের ফি। এর বেশি সময় পার হলে প্রতি বছর ২০০ টাকা জরিমানা যোগ হয়।",
-          "notes_en": "Professional licence renewal within 15 days of expiry. After that, BDT 200 is added for each year."
+          "notes_bn": "পেশাদার লাইসেন্স ৫ বছরের জন্য নবায়ন, মেয়াদোত্তীর্ণের ১৫ দিনের মধ্যে। এরপর প্রতি বছরের জন্য ৫১৮ টাকা যোগ হয়। দক্ষতা যাচাই পরীক্ষার ফি ২৩০ টাকা আলাদা।",
+          "notes_en": "Professional renewal for 5 years, within 15 days of expiry. After that, BDT 518 is added for each year. The BDT 230 skill-test fee is separate."
         },
         {
           "id": "brta-duplicate",
           "selection": {"service_type": "duplicate"},
           "components": [
-            {"id": "base", "label_bn": "ডুপ্লিকেট ফি", "label_en": "Duplicate fee", "amount": 633}
+            {"id": "dup", "label_bn": "ডুপ্লিকেট ফি", "label_en": "Duplicate fee", "amount": 200},
+            {"id": "card", "label_bn": "স্মার্ট কার্ড ফি", "label_en": "Smart card fee", "amount": 610},
+            {"id": "vat", "label_bn": "ভ্যাট", "label_en": "VAT", "amount": 122},
+            {"id": "post", "label_bn": "ডাক খরচ", "label_en": "Postage", "amount": 60}
           ],
-          "total": 633,
-          "notes_bn": "হাই সিকিউরিটি কার্ডের ডুপ্লিকেট লাইসেন্সের ফি।",
-          "notes_en": "Duplicate licence fee for a high-security card."
+          "total": 992,
+          "notes_bn": "ডুপ্লিকেট স্মার্ট কার্ড লাইসেন্সের ফি। লাইসেন্সের মেয়াদ ২ মাসের কম বাকি থাকলে নবায়ন ফি প্রযোজ্য।",
+          "notes_en": "Duplicate smart-card licence. If less than 2 months of validity remain, the renewal fee applies instead."
         }
       ]
     },
@@ -354,10 +375,10 @@
       "authority_bn": "বাংলাদেশ নির্বাচন কমিশন (NID উইং)",
       "authority_en": "Bangladesh Election Commission (NID Wing)",
       "available": true,
-      "source_url": "https://services.nidw.gov.bd/nid-pub/fees",
-      "last_verified": "2026-11-05",
-      "scope_note_bn": "সংশোধন ও রিইস্যু/ডুপ্লিকেট কার্ডের প্রকাশিত ফি। চূড়ান্ত অঙ্ক আপনার নিজের NID দিয়ে নির্বাচন কমিশনের ফি ক্যালকুলেটরে যাচাই করুন; এখানে কোনো তৃতীয় পক্ষের সেবা ফি অন্তর্ভুক্ত নয়।",
-      "scope_note_en": "Published fees for corrections and reissue/duplicate cards. Confirm the final amount in the Election Commission fee calculator with your own NID; no third-party service charge is included.",
+      "source_url": "https://ecs.gov.bd/notice/nirwacn-kmisner-bivinn-sebar-fi-smuuh-2574424427",
+      "last_verified": "2026-12-25",
+      "scope_note_bn": "নির্বাচন কমিশনের ২৮ জুলাই ২০২৬-এর ফি তালিকা, ১৫% ভ্যাটসহ। প্রথম, দ্বিতীয় ও পরের বারের ফি আলাদা। তৃতীয় পক্ষের সেবা ফি এতে নেই।",
+      "scope_note_en": "From the Election Commission fee list signed 28 July 2026, with 15% VAT. First, second and later requests cost different amounts. No third-party service charge is included.",
       "parameters": [
         {
           "id": "request_type",
@@ -365,10 +386,10 @@
           "label_bn": "আবেদনের ধরন",
           "label_en": "Application type",
           "options": [
-            {"value": "nid_correction", "label_bn": "শুধু NID তথ্য সংশোধন", "label_en": "NID information correction only"},
-            {"value": "other_correction", "label_bn": "শুধু অন্যান্য তথ্য সংশোধন", "label_en": "Other information correction only"},
-            {"value": "both_correction", "label_bn": "NID ও অন্যান্য তথ্য—উভয়ই সংশোধন", "label_en": "Both NID and other information correction"},
-            {"value": "reissue", "label_bn": "NID রিইস্যু / ডুপ্লিকেট কার্ড", "label_en": "NID reissue / duplicate card"}
+            {"value": "nid_correction", "label_bn": "কার্ডে দেখা যায় এমন তথ্য সংশোধন", "label_en": "Correct details printed on the card"},
+            {"value": "other_correction", "label_bn": "কার্ডে দেখা যায় না এমন তথ্য সংশোধন", "label_en": "Correct details not printed on the card"},
+            {"value": "both_correction", "label_bn": "দুই ধরনের তথ্যই সংশোধন", "label_en": "Correct both kinds of details"},
+            {"value": "reissue", "label_bn": "NID রিইস্যু / ডুপ্লিকেট কার্ড", "label_en": "Replacement (reissue / duplicate) card"}
           ]
         },
         {
@@ -381,58 +402,197 @@
             {"value": "regular", "label_bn": "সাধারণ", "label_en": "Regular"},
             {"value": "urgent", "label_bn": "জরুরি", "label_en": "Urgent"}
           ]
+        },
+        {
+          "id": "occasion",
+          "type": "select",
+          "label_bn": "এটি কততম বার",
+          "label_en": "Which time this is",
+          "applies_when": {"request_type": "nid_correction"},
+          "options": [
+            {"value": "first", "label_bn": "প্রথমবার", "label_en": "First time"},
+            {"value": "second", "label_bn": "দ্বিতীয়বার", "label_en": "Second time"},
+            {"value": "later", "label_bn": "তৃতীয়বার বা তার পরে", "label_en": "Third time or later"}
+          ]
+        },
+        {
+          "id": "occasion",
+          "type": "select",
+          "label_bn": "এটি কততম বার",
+          "label_en": "Which time this is",
+          "applies_when": {"request_type": "other_correction"},
+          "options": [
+            {"value": "first", "label_bn": "প্রথমবার", "label_en": "First time"},
+            {"value": "second", "label_bn": "দ্বিতীয়বার", "label_en": "Second time"},
+            {"value": "later", "label_bn": "তৃতীয়বার বা তার পরে", "label_en": "Third time or later"}
+          ]
+        },
+        {
+          "id": "occasion",
+          "type": "select",
+          "label_bn": "এটি কততম বার",
+          "label_en": "Which time this is",
+          "applies_when": {"request_type": "both_correction"},
+          "options": [
+            {"value": "first", "label_bn": "প্রথমবার", "label_en": "First time"}
+          ]
+        },
+        {
+          "id": "occasion",
+          "type": "select",
+          "label_bn": "এটি কততম বার",
+          "label_en": "Which time this is",
+          "applies_when": {"request_type": "reissue"},
+          "options": [
+            {"value": "first", "label_bn": "প্রথমবার", "label_en": "First time"},
+            {"value": "second", "label_bn": "দ্বিতীয়বার", "label_en": "Second time"},
+            {"value": "later", "label_bn": "তৃতীয়বার বা তার পরে", "label_en": "Third time or later"}
+          ]
         }
       ],
       "fee_rules": [
         {
-          "id": "nid-info-correction",
-          "selection": {"request_type": "nid_correction"},
+          "id": "nid-info-correction-first",
+          "selection": {"request_type": "nid_correction", "occasion": "first"},
           "components": [
-            {"id": "fee", "label_bn": "NID তথ্য সংশোধন ফি", "label_en": "NID information correction fee", "amount": 230}
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 200},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 30}
           ],
           "total": 230,
-          "notes_bn": "NID-তে সংরক্ষিত তথ্য সংশোধনের আবেদন ফি (প্রথম সংশোধন)।",
-          "notes_en": "Application fee for correcting information held in the NID (first correction)."
+          "notes_bn": "কার্ডে দেখা যায় এমন তথ্য সংশোধনের প্রথমবারের ফি।",
+          "notes_en": "Fee for correcting details printed on the card, the first time."
         },
         {
-          "id": "nid-other-info-correction",
-          "selection": {"request_type": "other_correction"},
+          "id": "nid-info-correction-second",
+          "selection": {"request_type": "nid_correction", "occasion": "second"},
           "components": [
-            {"id": "fee", "label_bn": "অন্যান্য তথ্য সংশোধন ফি", "label_en": "Other information correction fee", "amount": 115}
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 300},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 45}
+          ],
+          "total": 345,
+          "notes_bn": "কার্ডে দেখা যায় এমন তথ্য সংশোধনের দ্বিতীয়বারের ফি।",
+          "notes_en": "Fee for correcting details printed on the card, the second time."
+        },
+        {
+          "id": "nid-info-correction-later",
+          "selection": {"request_type": "nid_correction", "occasion": "later"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 400},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 60}
+          ],
+          "total": 460,
+          "notes_bn": "কার্ডে দেখা যায় এমন তথ্য সংশোধনের তৃতীয়বার বা তার পরের ফি।",
+          "notes_en": "Fee for correcting details printed on the card, the third time or later."
+        },
+        {
+          "id": "nid-other-info-correction-first",
+          "selection": {"request_type": "other_correction", "occasion": "first"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 100},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 15}
           ],
           "total": 115,
-          "notes_bn": "NID-র মূল তথ্য ছাড়া অন্যান্য তথ্য সংশোধনের আবেদন ফি।",
-          "notes_en": "Application fee for correcting other information that is not part of the core NID data."
+          "notes_bn": "কার্ডে দেখা যায় না এমন তথ্য সংশোধনের প্রথমবারের ফি।",
+          "notes_en": "Fee for correcting details not printed on the card, the first time."
         },
         {
-          "id": "nid-both-correction",
-          "selection": {"request_type": "both_correction"},
+          "id": "nid-other-info-correction-second",
+          "selection": {"request_type": "other_correction", "occasion": "second"},
           "components": [
-            {"id": "fee", "label_bn": "উভয় ধরনের সংশোধন ফি", "label_en": "Both corrections fee", "amount": 345}
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 200},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 30}
+          ],
+          "total": 230,
+          "notes_bn": "কার্ডে দেখা যায় না এমন তথ্য সংশোধনের দ্বিতীয়বারের ফি।",
+          "notes_en": "Fee for correcting details not printed on the card, the second time."
+        },
+        {
+          "id": "nid-other-info-correction-later",
+          "selection": {"request_type": "other_correction", "occasion": "later"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 300},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 45}
           ],
           "total": 345,
-          "notes_bn": "NID তথ্য ও অন্যান্য তথ্য—উভয়ই একসাথে সংশোধনের আবেদন ফি।",
-          "notes_en": "Application fee when both NID and other information are corrected together."
+          "notes_bn": "কার্ডে দেখা যায় না এমন তথ্য সংশোধনের তৃতীয়বার বা তার পরের ফি।",
+          "notes_en": "Fee for correcting details not printed on the card, the third time or later."
         },
         {
-          "id": "nid-reissue-regular",
-          "selection": {"request_type": "reissue", "delivery": "regular"},
+          "id": "nid-both-correction-first",
+          "selection": {"request_type": "both_correction", "occasion": "first"},
           "components": [
-            {"id": "fee", "label_bn": "NID রিইস্যু ফি (সাধারণ)", "label_en": "NID reissue fee (regular)", "amount": 345}
+            {"id": "card_details", "label_bn": "কার্ডে দেখা যায় এমন তথ্য (ভ্যাটসহ)", "label_en": "Details printed on the card (with VAT)", "amount": 230},
+            {"id": "other_details", "label_bn": "কার্ডে দেখা যায় না এমন তথ্য (ভ্যাটসহ)", "label_en": "Details not printed on the card (with VAT)", "amount": 115}
           ],
           "total": 345,
-          "notes_bn": "সাধারণ ডেলিভারিতে ডুপ্লিকেট/রিইস্যু কার্ডের ফি।",
-          "notes_en": "Duplicate/reissue card fee with regular delivery."
+          "notes_bn": "দুই ধরনের সংশোধনই প্রথমবার হলে মোট ফি। আগে কোনোটি সংশোধন করে থাকলে দুটি ফি আলাদা করে দেখুন।",
+          "notes_en": "Total when both corrections are your first. If you have corrected either before, check the two fees separately."
         },
         {
-          "id": "nid-reissue-urgent",
-          "selection": {"request_type": "reissue", "delivery": "urgent"},
+          "id": "nid-reissue-regular-first",
+          "selection": {"request_type": "reissue", "delivery": "regular", "occasion": "first"},
           "components": [
-            {"id": "fee", "label_bn": "NID রিইস্যু ফি (জরুরি)", "label_en": "NID reissue fee (urgent)", "amount": 575}
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 200},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 30}
+          ],
+          "total": 230,
+          "notes_bn": "সাধারণ ডেলিভারিতে প্রথমবারের রিইস্যু/ডুপ্লিকেট কার্ডের ফি।",
+          "notes_en": "Replacement card fee with regular delivery, the first time."
+        },
+        {
+          "id": "nid-reissue-regular-second",
+          "selection": {"request_type": "reissue", "delivery": "regular", "occasion": "second"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 300},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 45}
+          ],
+          "total": 345,
+          "notes_bn": "সাধারণ ডেলিভারিতে দ্বিতীয়বারের রিইস্যু/ডুপ্লিকেট কার্ডের ফি।",
+          "notes_en": "Replacement card fee with regular delivery, the second time."
+        },
+        {
+          "id": "nid-reissue-regular-later",
+          "selection": {"request_type": "reissue", "delivery": "regular", "occasion": "later"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 500},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 75}
           ],
           "total": 575,
-          "notes_bn": "জরুরি ডেলিভারিতে ডুপ্লিকেট/রিইস্যু কার্ডের ফি।",
-          "notes_en": "Duplicate/reissue card fee with urgent delivery."
+          "notes_bn": "সাধারণ ডেলিভারিতে তৃতীয়বার বা তার পরের রিইস্যু/ডুপ্লিকেট কার্ডের ফি।",
+          "notes_en": "Replacement card fee with regular delivery, the third time or later."
+        },
+        {
+          "id": "nid-reissue-urgent-first",
+          "selection": {"request_type": "reissue", "delivery": "urgent", "occasion": "first"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 300},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 45}
+          ],
+          "total": 345,
+          "notes_bn": "জরুরি ডেলিভারিতে প্রথমবারের রিইস্যু/ডুপ্লিকেট কার্ডের ফি।",
+          "notes_en": "Replacement card fee with urgent delivery, the first time."
+        },
+        {
+          "id": "nid-reissue-urgent-second",
+          "selection": {"request_type": "reissue", "delivery": "urgent", "occasion": "second"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 500},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 75}
+          ],
+          "total": 575,
+          "notes_bn": "জরুরি ডেলিভারিতে দ্বিতীয়বারের রিইস্যু/ডুপ্লিকেট কার্ডের ফি।",
+          "notes_en": "Replacement card fee with urgent delivery, the second time."
+        },
+        {
+          "id": "nid-reissue-urgent-later",
+          "selection": {"request_type": "reissue", "delivery": "urgent", "occasion": "later"},
+          "components": [
+            {"id": "fee", "label_bn": "সরকারি ফি", "label_en": "Government fee", "amount": 1000},
+            {"id": "vat", "label_bn": "ভ্যাট (১৫%)", "label_en": "VAT (15%)", "amount": 150}
+          ],
+          "total": 1150,
+          "notes_bn": "জরুরি ডেলিভারিতে তৃতীয়বার বা তার পরের রিইস্যু/ডুপ্লিকেট কার্ডের ফি।",
+          "notes_en": "Replacement card fee with urgent delivery, the third time or later."
         }
       ]
     },

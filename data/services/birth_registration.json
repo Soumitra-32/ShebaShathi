@@ -7,49 +7,51 @@
   "summary_bn": "নতুন জন্ম নিবন্ধন, তথ্য সংশোধন, সনদ পুনঃমুদ্রণ, বাতিল এবং তথ্য অনুসন্ধানের প্রস্তুতি। আবেদন ও চূড়ান্ত নথি সংশ্লিষ্ট নিবন্ধক অফিসে যাচাই করুন।",
   "summary_en": "Prepare for new birth registration, correction, certificate reprint, cancellation, and record verification. Confirm final documents with your local registrar office.",
   "source_url": "https://bdris.gov.bd/",
-  "last_verified": "2026-10-17",
+  "last_verified": "2026-12-24",
   "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে bdris.gov.bd দেখুন অথবা স্থানীয় নিবন্ধক অফিসে যোগাযোগ করুন।",
   "fallback_en": "The available official sources do not specify this. Please check bdris.gov.bd or contact your local registrar office.",
   "official_links": [
     {"label_bn": "সরকারি জন্ম ও মৃত্যু নিবন্ধন পোর্টাল (BDRIS)", "label_en": "Official Birth & Death Registration portal (BDRIS)", "url": "https://bdris.gov.bd/"},
     {"label_bn": "জন্ম নিবন্ধন তথ্য অনুসন্ধান (everify)", "label_en": "Birth record verification (everify)", "url": "https://everify.bdris.gov.bd"},
-    {"label_bn": "জন্ম ও মৃত্যু নিবন্ধন বিধিমালা, ২০১৮", "label_en": "Birth and Death Registration Rules, 2018", "url": "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"}
+    {"label_bn": "জন্ম ও মৃত্যু নিবন্ধন বিধিমালা, ২০১৮", "label_en": "Birth and Death Registration Rules, 2018", "url": "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"},
+    {"label_bn": "জন্ম নিবন্ধনের আবেদন প্রক্রিয়া (রেজিস্ট্রার জেনারেল)", "label_en": "Birth registration process (Registrar General)", "url": "https://orgbdr.gov.bd/pages/static-pages/6922db5f933eb65569e09bfd"},
+    {"label_bn": "BDRIS সেবার সময়সূচির বিজ্ঞপ্তি", "label_en": "Notice on BDRIS service hours", "url": "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88"}
   ],
   "documents": [
     {
       "id": "birth_proof_under5",
-      "label_bn": "৫ বছরের কম বয়সের জন্য জন্মের প্রমাণ (হাসপাতালের ছাড়পত্র / জন্মসংক্রান্ত সনদ / বার্থ-অ্যাটেন্ডের প্রত্যয়ন / EPI কার্ডের সত্যায়িত অনুলিপি)",
-      "label_en": "For under 5 years: proof of birth (hospital discharge / birth certificate / birth-attendant attestation / attested EPI card)",
-      "notes_bn": "নিবন্ধনাধীন ব্যক্তির বয়স ৫ বছরের কম হলে চিকিৎসা প্রতিষ্ঠানের ছাড়পত্র বা জন্মসংক্রান্ত সনদের সত্যায়িত কপি, অথবা বার্থ-অ্যাটেন্ডের প্রত্যয়ন, অথবা ইপিআই কার্ডের সত্যায়িত অনুলিপি।",
-      "notes_en": "Where the person is under 5, an attested copy of the medical institution's discharge or birth certificate, or a birth-attendant attestation, or an attested EPI card.",
-      "source_url": "https://bdris.dscc.gov.bd/",
+      "label_bn": "৫ বছরের কম বয়সের জন্য জন্মের প্রমাণ (হাসপাতালের ছাড়পত্র / জন্মসংক্রান্ত সনদ / বার্থ-অ্যাটেন্ডের প্রত্যয়ন / EPI কার্ডের সত্যায়িত অনুলিপি) — যাচাই প্রয়োজন",
+      "label_en": "For under 5 years: proof of birth (hospital discharge / birth certificate / birth-attendant attestation / attested EPI card) — manual verification required",
+      "notes_bn": "নিবন্ধনাধীন ব্যক্তির বয়স ৫ বছরের কম হলে চিকিৎসা প্রতিষ্ঠানের ছাড়পত্র বা জন্মসংক্রান্ত সনদের সত্যায়িত কপি, অথবা বার্থ-অ্যাটেন্ডের প্রত্যয়ন, অথবা ইপিআই কার্ডের সত্যায়িত অনুলিপি। যাচাই প্রয়োজন: এই তথ্যের আগের সরকারি পাতাটি আর খোলে না। আবেদনের আগে bdris.gov.bd বা সংশ্লিষ্ট নিবন্ধক অফিসে নিশ্চিত করুন।",
+      "notes_en": "Where the person is under 5, an attested copy of the medical institution's discharge or birth certificate, or a birth-attendant attestation, or an attested EPI card. Manual verification required: the official page this came from no longer opens. Confirm at bdris.gov.bd or with the registrar office before applying.",
+      "source_url": "https://bdris.gov.bd/",
       "last_verified": "2026-10-17"
     },
     {
       "id": "age_proof_over5",
-      "label_bn": "৫ বছরের বেশি বয়সের জন্য বয়সের প্রমাণ (চিকিৎসকের প্রত্যয়ন বা প্রথমিক/জেএসসি/এসএসসি সনদ)",
+      "label_bn": "৫ বছরের বেশি বয়সের জন্য বয়সের প্রমাণ (চিকিৎসকের প্রত্যয়ন বা প্রাথমিক সমাপনী/জেএসসি/এসএসসি সনদ)",
       "label_en": "For over 5 years: proof of age (physician attestation or PSC/JSC/SSC certificate)",
-      "notes_bn": "নিবন্ধনাধীন ব্যক্তির বয়স ৫ বছরের বেশি হলে এমবিবিএস বা তদূর্ধ্ব চিকিৎসকের প্রত্যয়নপত্র, অথবা সরকার পরিচালিত প্রথমিক শিক্ষা সমাপনী/জুনিয়র স্কুল সার্টিফিকেট/মাধ্যমিক স্কুল সার্টিফিকেট।",
-      "notes_en": "Where the person is over 5, a certificate from an MBBS-or-higher physician, or a government PSC/Junior School Certificate/Secondary School Certificate.",
-      "source_url": "https://bdris.dscc.gov.bd/",
-      "last_verified": "2026-10-17"
+      "notes_bn": "এমবিবিএস বা তদূর্ধ্ব ডিগ্রিধারী চিকিৎসকের প্রত্যয়নপত্র, অথবা প্রাথমিক শিক্ষা সমাপনী, জুনিয়র স্কুল সার্টিফিকেট বা মাধ্যমিক স্কুল সার্টিফিকেট। রেজিস্ট্রার জেনারেলের নির্দেশিকায় এই প্রমাণকগুলো আছে, তবে ৫ বছরের সীমাটি সেখানে লেখা নেই; বয়সভিত্তিক নিয়ম নিবন্ধক অফিসে নিশ্চিত করুন।",
+      "notes_en": "A certificate from a physician with an MBBS or higher degree, or a primary completion, Junior School or Secondary School Certificate. The Registrar General's guide lists these proofs but does not state the 5-year limit; confirm the age rule with the registrar office.",
+      "source_url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-orgbdr/2026/3/d8fe4c39-548a-444f-806b-6e844a4a8238.pdf",
+      "last_verified": "2026-12-24"
     },
     {
       "id": "permanent_address_proof",
       "label_bn": "স্থায়ী ঠিকানার প্রমাণ (হালনাগাদ কর পরিশোধের প্রমাণ / অভিভাবকের NID বা পাসপোর্ট / জমি-বাড়ির দলিল, খাজনা ও কর রশিদ)",
       "label_en": "Permanent address proof (updated tax receipt / guardian's NID or passport / land or house deed, tax receipt)",
-      "notes_bn": "পিতা/মাতা/পিতামহ/পিতামহীর স্বনামে ঘোষিত স্থায়ী ঠিকানার বিপরীতে কর পরিশোধের প্রমাণপত্র, অথবা তাদের NID/পাসপোর্ট, অথবা জমি বা বাড়ি ক্রয়ের দলিল ও খাজনা-কর পরিশোধের রশিদ।",
-      "notes_en": "An updated tax receipt against the declared permanent address, or the parent's/grandparent's NID or passport, or a land/house purchase deed with tax receipts.",
-      "source_url": "https://bdris.dscc.gov.bd/",
-      "last_verified": "2026-10-17"
+      "notes_bn": "পিতা/মাতা/পিতামহ/পিতামহীর স্বনামে ঘোষিত স্থায়ী ঠিকানার বিপরীতে হালনাগাদ কর পরিশোধের প্রমাণপত্র, অথবা স্থায়ী ঠিকানা উল্লেখ থাকা তাদের NID বা পাসপোর্ট, অথবা জমি বা বাড়ি ক্রয়ের দলিল ও খাজনা-কর পরিশোধের রশিদ। প্রতিটি ছবি-ফাইল (.jpg, .jpeg, .png) সর্বোচ্চ ২ মেগাবাইট।",
+      "notes_en": "An updated tax receipt for the permanent address declared in a parent's or grandparent's own name, or their NID or passport showing that address, or a land/house purchase deed with tax receipts. Each image file (.jpg, .jpeg, .png) may be up to 2 MB.",
+      "source_url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-orgbdr/2026/3/d8fe4c39-548a-444f-806b-6e844a4a8238.pdf",
+      "last_verified": "2026-12-24"
     },
     {
       "id": "correction_supporting_document",
-      "label_bn": "সংশোধনের পক্ষে দলিল (সংশোধনের ধরন অনুযায়ী)",
-      "label_en": "Supporting document for the correction (depends on correction type)",
-      "notes_bn": "নাম বা জন্মতারিখ সংশোধনে SSC/সমমান সনদ বা অন্যান্য প্রামাণিক দলিল; পিতা/মাতার নাম সংশোধনে তাদের জন্মনিবন্ধন বা NID; ঠিকানা সংশোধনে হালনাগাদ কর/ইউটিলিটি রশিদ প্রয়োজনে লাগে। শুধুমাত্র যেসব তথ্য পরিবর্তন করতে চান সেগুলোই পূরণ করুন।",
-      "notes_en": "Name/date-of-birth correction needs an SSC-equivalent or other authoritative document; parent-name correction needs their birth registration or NID; address correction may need an updated tax/utility receipt. Fill in only the fields you are changing.",
-      "source_url": "https://bdris.dscc.gov.bd/br/correction.html",
+      "label_bn": "সংশোধনের পক্ষে দলিল (সংশোধনের ধরন অনুযায়ী) — যাচাই প্রয়োজন",
+      "label_en": "Supporting document for the correction (depends on correction type) — manual verification required",
+      "notes_bn": "নাম বা জন্মতারিখ সংশোধনে SSC/সমমান সনদ বা অন্যান্য প্রামাণিক দলিল; পিতা/মাতার নাম সংশোধনে তাদের জন্মনিবন্ধন বা NID; ঠিকানা সংশোধনে হালনাগাদ কর/ইউটিলিটি রশিদ প্রয়োজনে লাগে। শুধুমাত্র যেসব তথ্য পরিবর্তন করতে চান সেগুলোই পূরণ করুন। যাচাই প্রয়োজন: এই তথ্যের আগের সরকারি পাতাটি আর খোলে না। আবেদনের আগে bdris.gov.bd বা সংশ্লিষ্ট নিবন্ধক অফিসে নিশ্চিত করুন।",
+      "notes_en": "Name/date-of-birth correction needs an SSC-equivalent or other authoritative document; parent-name correction needs their birth registration or NID; address correction may need an updated tax/utility receipt. Fill in only the fields you are changing. Manual verification required: the official page this came from no longer opens. Confirm at bdris.gov.bd or with the registrar office before applying.",
+      "source_url": "https://bdris.gov.bd/",
       "last_verified": "2026-10-17"
     },
     {
@@ -58,8 +60,56 @@
       "label_en": "Applicant's identity (birth registration number or NID)",
       "notes_bn": "অনলাইন ইঙ্গিত: অভিভাবক/আবেদনকারীর জন্ম নিবন্ধন নম্বর ও NID তথ্য ফরমে প্রয়োজন হয়। এই সহায়ক টুলে কোনো পরিচয় নম্বর দেওয়ার প্রয়োজন নেই বা তা সংরক্ষণ করা হয় না।",
       "notes_en": "The online form asks for the applicant/guardian's birth registration number and NID details. This helper never asks you to enter or stores any identity number.",
-      "source_url": "https://bdris.gov.bd/br/correction",
+      "source_url": "https://bdris.gov.bd/",
       "last_verified": "2026-10-17"
+    }
+  ],
+  "quick_answers": [
+    {
+      "id": "english_certificate",
+      "verified": true,
+      "last_verified": "2026-11-05",
+      "answer_bn": "রেজিস্ট্রার জেনারেলের কার্যালয়ের প্রকাশিত ফি অনুযায়ী বাংলা ও ইংরেজি উভয় ভাষার মূল জন্ম সনদ বিনা ফিতে দেওয়া হয়। আগের সনদে শুধু বাংলা থাকলে ইংরেজি যোগ করার নিয়ম এই নির্দেশিকার যাচাই করা তথ্যে নেই; সংশ্লিষ্ট নিবন্ধক অফিসে জেনে নিন।",
+      "answer_en": "According to the fees published by the Office of the Registrar General, the original birth certificate is issued in both Bangla and English free of charge. This guide has no verified information on adding English to an older Bangla-only certificate; ask the registrar office.",
+      "sources": [
+        {
+          "label_bn": "রেজিস্ট্রার জেনারেলের কার্যালয়: ফি",
+          "label_en": "Office of the Registrar General: fees",
+          "url": "https://orgbdr.gov.bd/pages/static-pages/69cf48059d736d71f1a34c8c"
+        }
+      ]
+    },
+    {
+      "id": "parents_registration",
+      "verified": true,
+      "last_verified": "2026-12-24",
+      "answer_bn": "লাগতে পারে; এ বিষয়ে সরকারি নির্দেশিকা দুটিতে ভিন্নতা আছে। একটিতে বলা হয়েছে ২০১৩ সালের পরে জন্ম হলে পিতা-মাতার জন্ম নিবন্ধন লাগবে, অন্যটিতে বলা হয়েছে বয়স ১৮ বছরের কম হলে লাগবে। আবেদনের আগে নিবন্ধক অফিসে নিশ্চিত করুন।",
+      "answer_en": "Possibly: the two official guides differ. One says the parents' birth registration is needed for anyone born after 2013; the other says it is needed for anyone under 18. Confirm with the registrar office before applying.",
+      "sources": [
+        {
+          "label_bn": "রেজিস্ট্রার জেনারেলের নির্দেশিকা (২০২৬)",
+          "label_en": "Registrar General's guide (2026)",
+          "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-orgbdr/2026/3/d8fe4c39-548a-444f-806b-6e844a4a8238.pdf"
+        },
+        {
+          "label_bn": "রেজিস্ট্রার জেনারেলের নির্দেশিকা (২০২৪)",
+          "label_en": "Registrar General's guide (2024)",
+          "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-orgbdr/2024/12/dc48cd5afd0940718da62a05e6dad7d0.pdf"
+        }
+      ]
+    },
+    {
+      "id": "correction_limit",
+      "verified": false,
+      "answer_bn": "যাচাই প্রয়োজন: আগে প্রকাশিত তথ্য অনুযায়ী জন্ম নিবন্ধন সর্বোচ্চ ৩ বার সংশোধনের আবেদন করা যেত, কিন্তু এখন কোনো সরকারি পাতায় এই সীমা পাওয়া যায়নি। আবেদনের আগে নিবন্ধক অফিসে বা bdris.gov.bd-এ নিশ্চিত করুন।",
+      "answer_en": "Manual verification required: earlier information gave a limit of three birth-record correction applications, but no official page now confirms it. Check with the registrar office or at bdris.gov.bd before applying.",
+      "sources": [
+        {
+          "label_bn": "BDRIS হোম পেজ",
+          "label_en": "BDRIS home page",
+          "url": "https://bdris.gov.bd/"
+        }
+      ]
     }
   ],
   "tasks": [
@@ -76,21 +126,21 @@
         {"id": "permanent_address_proof", "required": true, "conditions": []}
       ],
       "steps_bn": [
-        "bdris.gov.bd-এ জন্ম নিবন্ধন আবেদন পূরণ করুন।",
+        "bdris.gov.bd খুলে “জন্ম নিবন্ধন” মেনু থেকে “জন্ম নিবন্ধন আবেদন” বেছে নিয়ে আবেদন পূরণ করুন।",
         "প্রয়োজনীয় কাগজপত্র আপলোড করে মোবাইল OTP যাচাই করুন।",
         "আবেদনপত্র প্রিন্ট করে প্রয়োজনীয় কাগজপত্রসহ নির্ধারিত নিবন্ধক অফিসে জমা দিন।",
         "আবেদনের অবস্থা সরকারি পোর্টালে দেখুন এবং সনদ সংগ্রহের নির্দেশনা অনুসরণ করুন।"
       ],
       "steps_en": [
-        "Fill in the birth registration application at bdris.gov.bd.",
+        "Open bdris.gov.bd, choose \"Apply for Birth Registration\" from the \"Birth Registration\" menu, and fill in the application.",
         "Upload the required documents and verify with the mobile OTP.",
         "Print the application and submit it with the documents to the assigned registrar office.",
         "Track the status on the official portal and follow the certificate collection instructions."
       ],
-      "warnings_bn": ["৪৫ দিনের মধ্যে নিবন্ধনের জন্য কোনো ফি প্রযোজ্য নয়; বিলম্বিত নিবন্ধনের ফি ও শর্ত সরকারি পোর্টালে যাচাই করুন।", "আবেদনকারীর বয়স ও স্থান অনুযায়ী নির্দিষ্ট কাগজপত্র ভিন্ন হতে পারে; স্থানীয় নিবন্ধক অফিসে নিশ্চিত করুন।"],
-      "warnings_en": ["No fee applies for registration within 45 days; verify late-registration fees and conditions on the official portal.", "Exact documents may vary by age and area; confirm with your local registrar office."],
+      "warnings_bn": ["৪৫ দিনের মধ্যে নিবন্ধনের জন্য কোনো ফি প্রযোজ্য নয়; বিলম্বিত নিবন্ধনের ফি ও শর্ত সরকারি পোর্টালে যাচাই করুন।", "আবেদনকারীর বয়স ও স্থান অনুযায়ী নির্দিষ্ট কাগজপত্র ভিন্ন হতে পারে; স্থানীয় নিবন্ধক অফিসে নিশ্চিত করুন।", "পিতা-মাতার জন্ম নিবন্ধন লাগবে কি না, সে বিষয়ে সরকারি নির্দেশিকায় ভিন্নতা আছে: একটিতে ২০১৩ সালের পরে জন্ম হলে লাগে, অন্যটিতে বয়স ১৮ বছরের কম হলে লাগে। আবেদনের আগে নিবন্ধক অফিসে নিশ্চিত করুন।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["No fee applies for registration within 45 days; verify late-registration fees and conditions on the official portal.", "Exact documents may vary by age and area; confirm with your local registrar office.", "Official guides differ on when the parents' birth registration is needed: one says for anyone born after 2013, another for anyone under 18. Confirm with the registrar office before applying.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "জন্ম নিবন্ধন আবেদন", "label_en": "Birth registration application", "url": "https://bdris.gov.bd/br/application"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: জন্ম নিবন্ধন → জন্ম নিবন্ধন আবেদন)", "label_en": "BDRIS home page (menu: Birth Registration → Apply for Birth Registration)", "url": "https://bdris.gov.bd/"}
       ]
     },
     {
@@ -112,22 +162,23 @@
         {"id": "applicant_identity", "required": true, "conditions": []}
       ],
       "steps_bn": [
-        "bdris.gov.bd/br/correction-এ সংশোধনের আবেদন পূরণ করুন।",
+        "bdris.gov.bd খুলে “জন্ম নিবন্ধন” মেনু থেকে “জন্ম নিবন্ধন তথ্য সংশোধন আবেদন” বেছে নিয়ে আবেদন পূরণ করুন।",
         "শুধু যে তথ্যগুলো পরিবর্তন করতে চান সেগুলো পূরণ করুন এবং সংশোধনের কারণ নির্বাচন করুন।",
         "ফি নির্ধারিত মাধ্যমে পরিশোধ করে চালানের কপি সংরক্ষণ করুন।",
-        "প্রিন্ট করা আবেদনপত্র, মূল কাগজপত্র ও চালানের কপি স্থানীয় নিবন্ধক অফিসে জমা দিন।"
+        "যে অফিসে জন্ম নিবন্ধন হয়েছিল, প্রিন্ট করা আবেদনপত্র, মূল কাগজপত্র ও চালানের কপি সেই অফিসেই জমা দিন; অন্য অফিস থেকে সংশোধন করা যায় না। অফিসটি দূরে হলে অনলাইনে আবেদনের জন্য স্থানীয় নিবন্ধন অফিসের সহায়তা নিতে পারেন (রেজিস্ট্রার জেনারেলের FAQ)।"
       ],
       "steps_en": [
-        "Fill in the correction application at bdris.gov.bd/br/correction.",
+        "Open bdris.gov.bd, choose \"Apply for Birth Record Correction\" from the \"Birth Registration\" menu, and fill in the application.",
         "Fill in only the fields you are changing and select the reason for correction.",
         "Pay the fee through a designated channel and keep the receipt.",
-        "Submit the printed application, original documents, and receipt to your local registrar office."
+        "Submit the printed application, original documents, and receipt to the office where the birth was registered; no other office can make the correction. If that office is far away, your local registration office can help you apply online (Registrar General's FAQ)."
       ],
-      "warnings_bn": ["সরকারি নিয়ম অনুযায়ী সর্বোচ্চ ৩ বার জন্ম নিবন্ধন সংশোধনের আবেদন করা যায়।", "পিতা/মাতার নাম সংশোধনের শর্ত জন্মতারিখ ও নিবন্ধন তথ্যের উপর নির্ভর করে; বিস্তারিত সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["Official rules allow at most three birth-registration correction applications.", "Parent-name correction conditions depend on the date of birth and existing records; verify on the official portal."],
+      "warnings_bn": ["যাচাই প্রয়োজন: আগে প্রকাশিত তথ্য অনুযায়ী সর্বোচ্চ ৩ বার সংশোধনের আবেদন করা যেত, কিন্তু এই সীমা এখন কোনো সরকারি পাতায় পাওয়া যায়নি; আবেদনের আগে নিবন্ধক অফিসে নিশ্চিত করুন।", "পিতা/মাতার নাম সংশোধনের শর্ত জন্মতারিখ ও নিবন্ধন তথ্যের উপর নির্ভর করে; বিস্তারিত সরকারি পোর্টালে যাচাই করুন।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["Manual verification required: earlier information gave a limit of three correction applications, but no official page now confirms it. Check with the registrar office before applying.", "Parent-name correction conditions depend on the date of birth and existing records; verify on the official portal.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "জন্ম তথ্য সংশোধনের আবেদন", "label_en": "Birth correction application", "url": "https://bdris.gov.bd/br/correction"},
-        {"label_bn": "আবেদনপত্র প্রিন্ট", "label_en": "Application print", "url": "https://bdris.gov.bd/application/print"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: জন্ম নিবন্ধন → জন্ম নিবন্ধন তথ্য সংশোধন আবেদন)", "label_en": "BDRIS home page (menu: Birth Registration → Apply for Birth Record Correction)", "url": "https://bdris.gov.bd/"},
+        {"label_bn": "BDRIS হোম পেজ (মেনু: জন্ম নিবন্ধন → জন্ম নিবন্ধন আবেদন পত্র প্রিন্ট)", "label_en": "BDRIS home page (menu: Birth Registration → BR Application Print)", "url": "https://bdris.gov.bd/"},
+        {"label_bn": "রেজিস্ট্রার জেনারেলের FAQ (কোন অফিসে সংশোধন হয়)", "label_en": "Registrar General's FAQ (which office makes corrections)", "url": "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"}
       ]
     },
     {
@@ -137,19 +188,20 @@
       "questions": [],
       "documents": [],
       "steps_bn": [
-        "bdris.gov.bd/br/reprint-এ জন্ম নিবন্ধন সনদ পুনঃমুদ্রণের আবেদন করুন।",
+        "bdris.gov.bd খুলে “জন্ম নিবন্ধন” মেনু থেকে “জন্ম নিবন্ধন সনদ পুনঃ মুদ্রন” বেছে নিয়ে আবেদন করুন। যে অফিসে জন্ম নিবন্ধন হয়েছিল, পুনঃমুদ্রণ সেই অফিস থেকেই করতে হয়; অন্য অফিস থেকে করা যায় না (রেজিস্ট্রার জেনারেলের FAQ)।",
         "নির্ধারিত ফি পরিশোধ করুন (প্রযোজ্য হলে)।",
         "অনলাইন থেকে অনুমোদিত সনদের কপি ডাউনলোড করুন।"
       ],
       "steps_en": [
-        "Apply for a birth certificate reprint at bdris.gov.bd/br/reprint.",
+        "Open bdris.gov.bd and choose \"BR Certificate Reprint\" from the \"Birth Registration\" menu to apply. The reprint must come from the office where the birth was registered; no other office can do it (Registrar General's FAQ).",
         "Pay the designated fee where applicable.",
         "Download the approved certificate copy online."
       ],
-      "warnings_bn": ["পুনঃমুদ্রণের ফি ও শর্ত পরিবর্তিত হতে পারে; সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["Reprint fees and conditions may change; verify on the official portal."],
+      "warnings_bn": ["পুনঃমুদ্রণের ফি ও শর্ত পরিবর্তিত হতে পারে; সরকারি পোর্টালে যাচাই করুন।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["Reprint fees and conditions may change; verify on the official portal.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "সনদ পুনঃমুদ্রণ", "label_en": "Certificate reprint", "url": "https://bdris.gov.bd/br/reprint/add"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: জন্ম নিবন্ধন → জন্ম নিবন্ধন সনদ পুনঃ মুদ্রন)", "label_en": "BDRIS home page (menu: Birth Registration → BR Certificate Reprint)", "url": "https://bdris.gov.bd/"},
+        {"label_bn": "রেজিস্ট্রার জেনারেলের FAQ (কোন অফিসে পুনঃমুদ্রণ হয়)", "label_en": "Registrar General's FAQ (which office reprints certificates)", "url": "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"}
       ]
     },
     {
@@ -159,19 +211,19 @@
       "questions": [],
       "documents": [],
       "steps_bn": [
-        "bdris.gov.bd-এর আবেদনপত্র প্রিন্ট-এ 'একাধিক জন্ম নিবন্ধন সনদ বাতিলের জন্য আবেদন' নির্বাচন করুন।",
+        "bdris.gov.bd খুলে “জন্ম নিবন্ধন” মেনু থেকে “সার্টিফিকেট বাতিলের আবেদন” বেছে নিন।",
         "প্রয়োজনীয় তথ্য দিয়ে আবেদনপত্র তৈরি ও প্রিন্ট করুন।",
         "প্রমাণকসহ সংশ্লিষ্ট নিবন্ধক অফিসে আবেদন জমা দিন।"
       ],
       "steps_en": [
-        "At bdris.gov.bd application print, choose 'cancellation of multiple birth certificates'.",
+        "Open bdris.gov.bd and choose \"Certificate Cancellation Application\" from the \"Birth Registration\" menu.",
         "Prepare and print the application with the required information.",
         "Submit the application with supporting evidence to the concerned registrar office."
       ],
-      "warnings_bn": ["একাধিক নিবন্ধন বাতিল একটি আইনি প্রক্রিয়া; সঠিক পথ ও প্রমাণক সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["Cancelling a duplicate registration is a legal process; verify the correct route and evidence on the official portal."],
+      "warnings_bn": ["একাধিক নিবন্ধন বাতিল একটি আইনি প্রক্রিয়া; সঠিক পথ ও প্রমাণক সরকারি পোর্টালে যাচাই করুন।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["Cancelling a duplicate registration is a legal process; verify the correct route and evidence on the official portal.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "আবেদনপত্র প্রিন্ট", "label_en": "Application print", "url": "https://bdris.gov.bd/application/print"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: জন্ম নিবন্ধন → সার্টিফিকেট বাতিলের আবেদন)", "label_en": "BDRIS home page (menu: Birth Registration → Certificate Cancellation Application)", "url": "https://bdris.gov.bd/"}
       ]
     },
     {
@@ -201,17 +253,17 @@
       "questions": [],
       "documents": [],
       "steps_bn": [
-        "bdris.gov.bd/br/application/status-এ আবেদনের অবস্থা দেখুন।",
+        "bdris.gov.bd খুলে “জন্ম নিবন্ধন” মেনু থেকে “জন্ম নিবন্ধন আবেদনের বর্তমান অবস্থা” বেছে নিন।",
         "আবেদনপত্র নম্বর ব্যবহার করে সর্বশেষ অবস্থা যাচাই করুন।"
       ],
       "steps_en": [
-        "Check the application status at bdris.gov.bd/br/application/status.",
+        "Open bdris.gov.bd and choose \"BR Application Status\" from the \"Birth Registration\" menu.",
         "Use the application number to view the latest status."
       ],
-      "warnings_bn": ["আবেদনপত্র নম্বর এই টুলে দিতে হবে না; শুধু সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["Do not enter your application number here; verify only on the official portal."],
+      "warnings_bn": ["আবেদনপত্র নম্বর এই টুলে দিতে হবে না; শুধু সরকারি পোর্টালে যাচাই করুন।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["Do not enter your application number here; verify only on the official portal.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "আবেদনের অবস্থা", "label_en": "Application status", "url": "https://bdris.gov.bd/br/application/status"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: জন্ম নিবন্ধন → জন্ম নিবন্ধন আবেদনের বর্তমান অবস্থা)", "label_en": "BDRIS home page (menu: Birth Registration → BR Application Status)", "url": "https://bdris.gov.bd/"}
       ]
     }
   ]
