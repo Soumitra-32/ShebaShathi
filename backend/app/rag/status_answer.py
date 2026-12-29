@@ -37,6 +37,7 @@ _STATUS_TERMS: dict[str, tuple[str, ...]] = {
 
 _GENERIC_STATUS_TERMS = (
     "application status", "passport status", "check status", "status check",
+    "track my", "track the", "track an", "tracking", "ট্র্যাক",
     "my status", "স্ট্যাটাস", "স্টেটাস", "অবস্থা",
 )
 

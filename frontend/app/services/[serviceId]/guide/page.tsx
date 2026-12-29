@@ -9,7 +9,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Circle,
-  Clock3,
   FileText,
   ListChecks,
   Printer,
@@ -19,14 +18,14 @@ import { useLanguage } from "../../../../lib/language";
 import {
   getService,
   getServiceChecklist,
-  reviewCopy,
-  sourceCheckCopy,
-  ReviewStatus,
   ServiceChecklistResponse,
   ServiceDetail,
   ServiceQuestion,
   ServiceTaskDetail,
 } from "../../../../lib/api";
+import { VerificationBadges, VerificationDates } from "../../../../components/verification-status";
+import NumberField from "../../../../components/number-field";
+import { errorKey } from "../../../../lib/errors";
 import { shareText } from "../../../../lib/share";
 
 type ProgressItem = { docs: Record<string, boolean>; phases: Record<number, boolean> };
@@ -35,16 +34,23 @@ type PrintMode = "full" | "completed";
 function QuestionField({ question, lang, value, onChange }: {
   question: ServiceQuestion;
   lang: string;
-  value: string | boolean;
+  value: string | boolean | undefined;
   onChange: (value: string | boolean) => void;
 }) {
+  const { t } = useTranslation("translation");
   const label = lang === "bn" ? question.label_bn : question.label_en;
   const inputId = `q-${question.field}`;
   if (question.type === "boolean") {
-    return <label htmlFor={inputId} className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm font-medium text-slate-800">
-      <input id={inputId} type="checkbox" checked={value === true} onChange={event => onChange(event.target.checked)} className="mt-0.5 h-5 w-5 rounded border-slate-400 accent-indigo-700" />
-      <span>{label}{question.required ? <span className="ml-1 text-xs font-normal text-rose-700">*</span> : null}</span>
-    </label>;
+    // Two explicit choices: with a checkbox, "no" and "not answered yet" look the same.
+    return <fieldset className="rounded-lg border border-slate-200 p-3">
+      <legend className="px-1 text-sm font-semibold text-slate-800">{label}{question.required ? <span className="ml-1 text-xs font-normal text-rose-700">*</span> : null}</legend>
+      <div className="mt-1 flex flex-wrap gap-3">
+        {[true, false].map(option => <label key={String(option)} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium ${value === option ? "border-brand-700 bg-brand-50 text-brand-900" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}>
+          <input type="radio" name={inputId} checked={value === option} onChange={() => onChange(option)} className="h-4 w-4 accent-brand-700" />
+          {t(option ? "service_guide.yes" : "service_guide.no")}
+        </label>)}
+      </div>
+    </fieldset>;
   }
   if (question.type === "select") {
     return <label htmlFor={inputId} className="block text-sm font-semibold text-slate-800">
@@ -57,7 +63,7 @@ function QuestionField({ question, lang, value, onChange }: {
   }
   return <label htmlFor={inputId} className="block text-sm font-semibold text-slate-800">
     {label}{question.required ? <span className="ml-1 text-xs font-normal text-rose-700">*</span> : null}
-    <input id={inputId} type="number" min={question.min} max={question.max} value={typeof value === "string" ? value : ""} onChange={event => onChange(event.target.value)} className="mt-2 min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" />
+    <NumberField id={inputId} min={question.min} max={question.max} minNote={lang === "bn" ? question.min_note_bn : question.min_note_en} value={typeof value === "string" && value ? Number(value) : null} onValue={next => onChange(next === null ? "" : String(next))} className="mt-2 min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base font-normal" />
   </label>;
 }
 
@@ -67,7 +73,7 @@ function PhasePreview({ task, lang, t }: { task: ServiceTaskDetail; lang: string
     <section className="rounded-xl border border-slate-200 bg-white p-4">
       <h3 className="flex items-center gap-2 font-bold text-slate-900"><ListChecks size={18} aria-hidden="true" />{t("service_guide.workflow")}</h3>
       <ol className="mt-3 space-y-2 text-sm text-slate-700">
-        {steps.map((step, index) => <li key={index} className="flex gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">{index + 1}</span><span>{step}</span></li>)}
+        {steps.map((step, index) => <li key={index} className="flex gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">{(index + 1).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</span><span>{step}</span></li>)}
       </ol>
     </section>
     <section className="rounded-xl border border-slate-200 bg-white p-4">
@@ -128,7 +134,13 @@ function GuideContent() {
     return service.tasks.find(item => item.id === taskId) ?? service.tasks[0] ?? null;
   }, [service, taskId]);
 
+  // Clear answers only when the task changes. Doing it when the first task
+  // loads could wipe an answer tapped as soon as the form appeared.
+  const answeredTask = useRef<string | undefined>(undefined);
   useEffect(() => {
+    const previous = answeredTask.current;
+    answeredTask.current = task?.id;
+    if (previous === undefined || previous === task?.id) return;
     checklistRequest.current += 1;
     checklistLanguage.current = null;
     setAnswers({});
@@ -142,6 +154,12 @@ function GuideContent() {
   function updateProgress(updater: (previous: ProgressItem) => ProgressItem) {
     if (!progressKey) return;
     setProgress(all => ({ ...all, [progressKey]: updater(all[progressKey] ?? { docs: {}, phases: {} }) }));
+  }
+
+  /** Keep the address in step, so a reload or a shared link opens the same task. */
+  function selectTask(nextTaskId: string) {
+    setTaskId(nextTaskId);
+    window.history.replaceState(null, "", `?task=${encodeURIComponent(nextTaskId)}`);
   }
 
   function toggleDoc(docId: string) {
@@ -177,7 +195,7 @@ function GuideContent() {
         checklistLanguage.current = requestLanguage;
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t("service_guide.error"));
+      setError(t(errorKey(reason)));
     } finally {
       setSubmitting(false);
     }
@@ -192,6 +210,7 @@ function GuideContent() {
   const completedDocs = checklist ? checklist.documents.filter(doc => currentProgress.docs[doc.id]).length : 0;
   const totalItems = checklistStepCount + checklistDocCount;
   const completedItems = completedSteps + completedDocs;
+  const count = (value: number) => value.toLocaleString(currentLang === "bn" ? "bn-BD" : "en-GB");
   const percent = totalItems === 0 ? 0 : Math.round((completedItems / totalItems) * 100);
   const allDone = totalItems > 0 && completedItems === totalItems;
 
@@ -243,8 +262,6 @@ function GuideContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentLang, checklist]);
 
-  const sourceStatus = (service?.source_check_status ?? "not_checked") as keyof typeof sourceCheckCopy["en"];
-
   function renderPrintable() {
     if (!checklist || !service || !task) return null;
     const docs = printMode === "completed"
@@ -261,7 +278,7 @@ function GuideContent() {
         <p><strong>{serviceName}</strong> · {taskName}</p>
         <p>{t("service_guide.verifiedOn")}: {checklist.last_verified} · {t("service_guide.source")}: {checklist.source_url}</p>
         <p>{printMode === "completed" ? t("service_guide.summaryHint") : t("service_guide.printHint")}</p>
-        <p>{t("service_guide.progress")}: {completedItems} / {totalItems} ({percent}%)</p>
+        <p>{t("service_guide.progress")}: {count(completedItems)} / {count(totalItems)} ({count(percent)}%)</p>
       </header>
 
       <section className="print-section">
@@ -282,7 +299,7 @@ function GuideContent() {
           ? <p>{printMode === "completed" ? t("service_guide.notCompleted") : t("service_guide.none")}</p>
           : <ol className="print-checks">{phases.map(item => <li key={item.index}>
             <span className="print-check">{item.done ? "☑" : "☐"}</span>
-            <span>{t("service_guide.phase")} {item.index + 1}: {item.step}{item.done ? ` (${t("service_guide.phaseDone")})` : ""}</span>
+            <span>{t("service_guide.phase")} {count(item.index + 1)}: {item.step}{item.done ? ` (${t("service_guide.phaseDone")})` : ""}</span>
           </li>)}</ol>}
       </section>
 
@@ -303,33 +320,27 @@ function GuideContent() {
     </section>;
   }
 
-  return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-10">
-    <div className="mx-auto max-w-3xl">
+  return <main className="page">
+    <div>
       <div className="mb-6 print:hidden">
-        <Link href={`/services/${serviceId}`} className="text-sm font-medium text-indigo-800 underline">{t("service_guide.back")}</Link>
+        <Link href={`/services/${serviceId}`} className="text-sm font-medium text-brand-800 underline">{t("service_guide.back")}</Link>
       </div>
 
-      {service && <div className="mb-4 print:hidden">
-        <p className="text-sm font-semibold text-indigo-700">ShebaShathi BD · {serviceName}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-          {service.review_status && service.review_status !== "fresh" && <span className={`inline-flex rounded-full px-3 py-1 font-semibold ${service.review_status === "stale" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>{reviewCopy[currentLang as "bn" | "en"][service.review_status as ReviewStatus]}</span>}
-          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${sourceStatus === "changed" ? "bg-amber-100 text-amber-900" : sourceStatus === "unreachable" || sourceStatus === "partial" ? "bg-slate-100 text-slate-700" : "bg-sky-50 text-sky-800"}`}>
-            <Clock3 size={13} aria-hidden="true" />{sourceCheckCopy[currentLang as "bn" | "en"][sourceStatus]}
-          </span>
-        </div>
-        <p className="mt-1 text-xs text-slate-500">
-          {t("service_guide.verifiedOn")}: {service.last_verified} · {t("service_guide.lastChecked")}: {service.last_checked ? new Date(service.last_checked).toLocaleString(currentLang === "bn" ? "bn-BD" : "en-GB") : "—"} · {t("service_guide.everyDay")}
-        </p>
+      {service && <div className="mb-6 print:hidden">
+        <p className="text-[clamp(1.5rem,2.8vw,2rem)] font-bold text-brand-900">{serviceName}</p>
+        <div className="mt-2"><VerificationBadges service={service} /></div>
+        <div className="mt-1"><VerificationDates service={service} /></div>
       </div>}
 
       {loading && <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500">{t("service_guide.loading")}</p>}
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">{error}</p>}
 
       {service && task && <>
-        <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 print:hidden">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("service_guide.chooseTask")}</h1>
+        <div className="max-w-[50rem] print:hidden">
+        <form onSubmit={submit} className="card-modern p-5 sm:p-7">
+          <h1 className="text-xl font-bold text-slate-900">{t("service_guide.chooseTask")}</h1>
           <label htmlFor="task-select" className="mt-4 block text-sm font-semibold text-slate-800">{t("service_guide.taskLabel")}
-            <select id="task-select" value={task.id} onChange={event => setTaskId(event.target.value)} className="mt-2 min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-normal">
+            <select id="task-select" value={task.id} onChange={event => selectTask(event.target.value)} className="mt-2 min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-normal">
               {service.tasks.map(item => <option key={item.id} value={item.id}>{currentLang === "bn" ? item.label_bn : item.label_en}</option>)}
             </select>
           </label>
@@ -338,76 +349,74 @@ function GuideContent() {
             <h2 className="text-lg font-bold text-slate-900">{t("service_guide.prepare")}</h2>
             {task.questions.length > 0
               ? <div className="mt-3 space-y-3">
-                {task.questions.map(question => <QuestionField key={question.field} question={question} lang={currentLang} value={answers[question.field] ?? (question.type === "boolean" ? false : "")} onChange={value => setAnswers(previous => ({ ...previous, [question.field]: value }))} />)}
+                {task.questions.map(question => <QuestionField key={question.field} question={question} lang={currentLang} value={answers[question.field]} onChange={value => setAnswers(previous => ({ ...previous, [question.field]: value }))} />)}
               </div>
               : <p className="mt-2 text-sm text-slate-600">{t("service_guide.prepareOptional")}</p>}
           </div>
 
-          <p className="mt-5 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-900">{t("service_guide.privacy")}</p>
-          <button type="submit" disabled={submitting} className="mt-4 min-h-12 w-full rounded-lg bg-indigo-700 px-5 py-3 font-semibold text-white disabled:opacity-60">{submitting ? t("service_guide.creating") : t("service_guide.create")}</button>
+          <p className="mt-5 text-sm text-slate-600">{t("service_guide.privacy")}</p>
+          <button type="submit" disabled={submitting} className="btn-primary mt-4 min-h-12 w-full sm:w-auto sm:px-8">{submitting ? t("service_guide.creating") : t("service_guide.create")}</button>
         </form>
 
-        {!checklist && <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 print:hidden">
+        {!checklist && <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 print:hidden">
           <h2 className="text-lg font-bold text-slate-900">{taskName}</h2>
           <p className="mt-1 text-sm text-slate-600">{t("service_guide.workflow")}</p>
           <PhasePreview task={task} lang={currentLang} t={t} />
         </section>}
+        </div>
 
-        {checklist && <section className="mt-6 space-y-5 print:hidden">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-indigo-700">ShebaShathi BD · {serviceName}</p>
-                <h2 className="mt-1 text-2xl font-bold text-slate-900">{t("service_guide.result")}</h2>
-                <p className="mt-1 text-sm text-slate-600">{t("service_guide.checklistFor")}: {taskName}</p>
-              </div>
-              <div className="flex flex-col items-end gap-2">
-                <button type="button" onClick={() => printDocument("full")} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-indigo-700 px-4 py-2 font-semibold text-indigo-800 hover:bg-indigo-50"><Printer size={16} aria-hidden="true" />{t("service_guide.printTask")}</button>
-                <button type="button" onClick={() => printDocument("completed")} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><CheckCircle2 size={16} aria-hidden="true" />{t("service_guide.printCompleted")}</button>
-                <button type="button" onClick={shareChecklist} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 print:hidden">{t("service_guide.share")}</button>
-                {shareNote && <p role="status" className="max-w-[16rem] text-right text-xs text-emerald-800 print:hidden">{shareNote}</p>}
-                <p className="max-w-[16rem] text-right text-xs text-slate-500">{t("service_guide.printHint")}</p>
-              </div>
-            </div>
-
+        {checklist && <section className="mt-10 grid items-start gap-6 print:hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-8">
+          <header className="lg:col-span-2">
+            <h2 className="text-2xl font-bold text-brand-900">{t("service_guide.result")}</h2>
+            <p className="mt-1 text-slate-600">{t("service_guide.checklistFor")}: {taskName}</p>
             {checklist.fallback_used && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{t("service_guide.fallback")}</p>}
+          </header>
 
-            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <aside className="card-modern p-5 lg:sticky lg:top-24 lg:order-2">
+            <div>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-bold text-slate-900">{t("service_guide.progress")}</p>
-                <p className="text-sm font-semibold text-slate-700">{completedItems} / {totalItems} · {percent}%</p>
+                <p className="font-bold text-slate-900">{t("service_guide.progress")}</p>
+                <p className="text-sm font-semibold text-slate-700">{count(completedItems)} / {count(totalItems)} · {count(percent)}%</p>
               </div>
               <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t("service_guide.progress")}>
-                <div className={`h-full rounded-full transition-all ${allDone ? "bg-emerald-600" : "bg-indigo-600"}`} style={{ width: `${percent}%` }} />
+                <div className={`h-full rounded-full bg-brand-600 transition-[width] duration-300`} style={{ width: `${percent}%` }} />
               </div>
-              <p className={`mt-2 text-sm ${allDone ? "font-semibold text-emerald-800" : "text-slate-600"}`}>{allDone ? t("service_guide.allDone") : t("service_guide.keepGoing", { done: completedItems, total: totalItems })}</p>
-              <p className="mt-1 text-xs text-slate-500">{t("service_guide.progressLocal")}</p>
+              <p className={`mt-2 text-sm ${allDone ? "font-semibold text-emerald-800" : "text-slate-600"}`}>{allDone ? t("service_guide.allDone") : t("service_guide.keepGoing", { done: count(completedItems), total: count(totalItems) })}</p>
+              <p className="mt-1 text-sm text-slate-600">{t("service_guide.progressLocal")}</p>
             </div>
-          </div>
+            <div className="mt-5 grid gap-2">
+              <button type="button" onClick={() => printDocument("full")} className="btn-primary"><Printer size={17} aria-hidden="true" />{t("service_guide.printTask")}</button>
+              <button type="button" onClick={() => printDocument("completed")} className="btn-secondary"><CheckCircle2 size={17} aria-hidden="true" />{t("service_guide.printCompleted")}</button>
+              <button type="button" onClick={shareChecklist} className="btn-secondary">{t("service_guide.share")}</button>
+              {shareNote && <p role="status" className="text-sm text-emerald-800">{shareNote}</p>}
+              <p className="text-sm text-slate-600">{t("service_guide.printHint")}</p>
+            </div>
+          </aside>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="min-w-0 space-y-6 lg:order-1">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
             <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900"><FileText size={19} aria-hidden="true" />{t("service_guide.documentsTitle")}</h3>
             {checklist.documents.length === 0
               ? <p className="mt-3 rounded-lg border border-slate-200 p-3 text-sm text-slate-600">{t("service_guide.none")}</p>
               : <ul className="mt-3 space-y-3">
-                {checklist.documents.map(doc => <li key={doc.id} className={`flex gap-3 rounded-xl border p-3 transition ${currentProgress.docs[doc.id] ? "border-emerald-300 bg-emerald-50/60" : "border-slate-200"}`}>
+                {checklist.documents.map(doc => <li key={doc.id} className={`flex gap-3 rounded-xl border p-4 transition-colors duration-200 ${currentProgress.docs[doc.id] ? "border-emerald-300 bg-emerald-50/60" : "border-slate-200"}`}>
                   <input id={`doc-${doc.id}`} aria-label={`${currentLang === "bn" ? doc.label_bn : doc.label_en} — ${t("service_guide.markCollected")}`} type="checkbox" checked={Boolean(currentProgress.docs[doc.id])} onChange={() => toggleDoc(doc.id)} className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-400 accent-emerald-700" />
                   <label htmlFor={`doc-${doc.id}`} className="min-w-0 flex-1 cursor-pointer">
                     <p className={`font-semibold text-slate-900 ${currentProgress.docs[doc.id] ? "line-through decoration-emerald-700" : ""}`}>{currentLang === "bn" ? doc.label_bn : doc.label_en} <span className="text-xs font-normal text-slate-500">{doc.required ? t("service_guide.required") : t("service_guide.optional")}</span></p>
                     <p className="mt-1 text-sm text-slate-600">{currentLang === "bn" ? doc.notes_bn : doc.notes_en}</p>
-                    <a className="mt-1 inline-block text-xs text-indigo-700 underline" href={doc.source_url} target="_blank" rel="noopener noreferrer">{doc.source_url} · {doc.last_verified}</a>
+                    <a className="mt-1 inline-block text-sm text-brand-700 underline [overflow-wrap:anywhere]" href={doc.source_url} target="_blank" rel="noopener noreferrer">{doc.source_url} · {doc.last_verified}</a>
                   </label>
                 </li>)}
               </ul>}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
             <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900"><ListChecks size={19} aria-hidden="true" />{t("service_guide.workflow")}</h3>
             <ol className="mt-3 space-y-3">
-              {checklist.steps.map((step, index) => <li key={index} className={`flex gap-3 rounded-xl border p-3 transition ${currentProgress.phases[index] ? "border-emerald-300 bg-emerald-50/60" : "border-slate-200"}`}>
-                <input id={`phase-${index}`} aria-label={`${t("service_guide.phase")} ${index + 1} — ${t("service_guide.markPhase")}`} type="checkbox" checked={Boolean(currentProgress.phases[index])} onChange={() => togglePhase(index)} className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-400 accent-emerald-700" />
+              {checklist.steps.map((step, index) => <li key={index} className={`flex gap-3 rounded-xl border p-4 transition-colors duration-200 ${currentProgress.phases[index] ? "border-emerald-300 bg-emerald-50/60" : "border-slate-200"}`}>
+                <input id={`phase-${index}`} aria-label={`${t("service_guide.phase")} ${count(index + 1)} — ${t("service_guide.markPhase")}`} type="checkbox" checked={Boolean(currentProgress.phases[index])} onChange={() => togglePhase(index)} className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-400 accent-emerald-700" />
                 <label htmlFor={`phase-${index}`} className="min-w-0 flex-1 cursor-pointer">
-                  <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">{t("service_guide.phase")} {index + 1}</p>
+                  <p className="text-sm font-bold text-brand-700">{t("service_guide.phase")} {count(index + 1)}</p>
                   <p className={`mt-1 text-slate-800 ${currentProgress.phases[index] ? "line-through decoration-emerald-700" : ""}`}>{step}</p>
                 </label>
               </li>)}
@@ -419,21 +428,22 @@ function GuideContent() {
             <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-amber-900">{checklist.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
           </section>}
 
-          {checklist.official_links.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          {checklist.official_links.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
             <h3 className="font-bold text-slate-900">{t("service_guide.official")}</h3>
-            <ul className="mt-2 space-y-1">{checklist.official_links.map(link => <li key={link.url}><a className="text-indigo-800 underline" href={link.url} target="_blank" rel="noopener noreferrer">{currentLang === "bn" ? link.label_bn : link.label_en}</a></li>)}</ul>
+            <ul className="mt-2 space-y-1">{checklist.official_links.map(link => <li key={link.url}><a className="text-brand-800 underline" href={link.url} target="_blank" rel="noopener noreferrer">{currentLang === "bn" ? link.label_bn : link.label_en}</a></li>)}</ul>
           </section>}
 
-          <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+          <section className="rounded-2xl bg-emerald-100 p-5">
             <p className="flex items-start gap-2 text-sm text-emerald-900"><ShieldCheck size={17} className="mt-0.5 shrink-0" aria-hidden="true" />{t("service_guide.feeNote")}</p>
-            <Link href="/fees" className="mt-3 inline-flex min-h-10 items-center gap-1 rounded-lg bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800">{t("service_guide.feesCta")}<ArrowRight size={15} aria-hidden="true" /></Link>
+            <Link href="/fees" className="btn-primary mt-3">{t("service_guide.feesCta")}<ArrowRight size={15} aria-hidden="true" /></Link>
           </section>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-500 shadow-sm">
+          <div className="text-sm text-slate-600 [overflow-wrap:anywhere]">
             <p>{t("service_guide.printSourceLine")}: <a className="underline" href={checklist.source_url} target="_blank" rel="noopener noreferrer">{checklist.source_url}</a> · {checklist.last_verified}</p>
             <p className="mt-2">{t("service_guide.boundary")}</p>
             <p className="mt-1">{t("service_guide.disclaimer")}</p>
-            <button type="button" onClick={() => { setChecklist(null); setProgress(all => ({ ...all, [progressKey]: { docs: {}, phases: {} } })); }} className="mt-2 text-indigo-800 underline print:hidden">{t("service_guide.reset")}</button>
+            <button type="button" onClick={() => { setChecklist(null); setProgress(all => ({ ...all, [progressKey]: { docs: {}, phases: {} } })); }} className="mt-1 min-h-11 text-brand-800 underline print:hidden">{t("service_guide.reset")}</button>
+          </div>
           </div>
         </section>}
       </>}
@@ -446,7 +456,7 @@ function GuideContent() {
 }
 
 export default function ServiceGuidePage() {
-  return <Suspense fallback={<main className="min-h-screen bg-slate-50 px-4 py-8"><div className="mx-auto max-w-3xl"><p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500">…</p></div></main>}>
+  return <Suspense fallback={<main className="page"><div><p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500">…</p></div></main>}>
     <GuideContent />
   </Suspense>;
 }

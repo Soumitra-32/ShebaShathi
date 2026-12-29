@@ -41,7 +41,7 @@ export interface FeeResponse {
 }
 
 export interface ChecklistResponse {
-  documents: any[];
+  documents: ServiceDocument[];
   steps: string[];
   payment_channels: string[];
   warnings: string[];
@@ -167,6 +167,8 @@ export interface ServiceQuestion {
   required?: boolean;
   min?: number;
   max?: number;
+  min_note_bn?: string;
+  min_note_en?: string;
   label_bn: string;
   label_en: string;
   options?: ServiceQuestionOption[];
@@ -286,23 +288,6 @@ export const reviewCopy: Record<"bn" | "en", Record<ReviewStatus, string>> = {
   },
 };
 
-export const sourceCheckCopy: Record<"bn" | "en", Record<"not_checked" | "unchanged" | "changed" | "partial" | "unreachable", string>> = {
-  bn: {
-    not_checked: "দৈনিক সরকারি উৎস যাচাই এখনো চলেনি",
-    unchanged: "আজকের সরকারি উৎস যাচাই: কোনো পরিবর্তন পাওয়া যায়নি",
-    changed: "সরকারি পেজে পরিবর্তন পাওয়া গেছে — পর্যালোচনা বাকি",
-    partial: "কিছু সরকারি পেজে পৌঁছানো যায়নি — আবার যাচাই হবে",
-    unreachable: "সরকারি পেজে পৌঁছানো যায়নি — আবার যাচাই হবে",
-  },
-  en: {
-    not_checked: "Daily official-source check has not run yet",
-    unchanged: "Today's official-source check: no change found",
-    changed: "A change was found on an official page — review pending",
-    partial: "Some official pages were unreachable — will retry",
-    unreachable: "Official pages were unreachable — will retry",
-  },
-};
-
 export interface ServiceChecklistResponse {
   service_id: string;
   task_id: string;
@@ -331,6 +316,8 @@ export interface IntakeQuestion {
   required: boolean;
   min?: number | null;
   max?: number | null;
+  min_note_bn?: string | null;
+  min_note_en?: string | null;
   label_bn: string;
   label_en: string;
   options: IntakeOption[];
@@ -402,7 +389,8 @@ export class ApiError extends Error {
  * Only GET responses are cached in localStorage, and the cache key never
  * contains a request body, so no user input is ever written to the browser
  * storage.
- */async function fetchWrapper<T>(url: string, options?: RequestInit, cacheable = false): Promise<T> {
+ */
+async function fetchWrapper<T>(url: string, options?: RequestInit, cacheable = false): Promise<T> {
   const method = (options?.method ?? "GET").toUpperCase();
   const canCache = cacheable && method === "GET";
   const cacheKey = `shebashathi:${method}:${url}`;
@@ -432,7 +420,9 @@ export class ApiError extends Error {
       const cached = readCache();
       if (cached && typeof cached === "object") return { ...cached, offline_fallback: true } as T;
     }
-    if (error instanceof TypeError) throw new Error("The service is unavailable. Check your connection and try again.");
+    if (error instanceof TypeError) {
+      throw new ApiError("The service is unavailable. Check your connection and try again.", 0, "NETWORK");
+    }
     throw error;
   }
 }
@@ -473,7 +463,7 @@ export async function getFeeSchedules(): Promise<FeeCatalog> {
  * Get checklist
  */
 export async function getChecklist(
-  profile: Record<string, any>
+  profile: Record<string, string | number | boolean>
 ): Promise<ChecklistResponse> {
   return fetchWrapper<ChecklistResponse>(`${API_URL}/api/checklist`, {
     method: "POST",
@@ -486,7 +476,7 @@ export async function getChecklist(
  */
 export async function askCopilot(
   question: string,
-  profile?: Record<string, any>,
+  profile?: Record<string, string | number | boolean>,
   language: "bn" | "en" = "bn",
   serviceId?: string
 ): Promise<CopilotResponse> {
@@ -496,23 +486,33 @@ export async function askCopilot(
   });
 }
 
+/** Longest history turn the backend accepts (`ChatTurn.content`). */
+const MAX_HISTORY_TURN_CHARS = 1000;
+
 /**
  * One turn of the multi-turn, citation-grounded assistant.
- * The browser holds the history; the server stores nothing.
+ * The browser holds the history; the server stores nothing. A document list
+ * can be longer than one history turn may be, and a single oversized turn makes
+ * the backend reject every later question, so older turns are shortened here.
  */
 export async function askCopilotChat(
   question: string,
   history: ChatTurn[],
   language: "bn" | "en" = "bn",
-  serviceId?: string
+  serviceId?: string,
+  lastServiceId?: string
 ): Promise<CopilotChatResponse> {
   return fetchWrapper<CopilotChatResponse>(`${API_URL}/api/copilot/chat`, {
     method: "POST",
     body: JSON.stringify({
       question,
-      history: history.slice(-8),
+      history: history.slice(-8).map(({ role, content }) => ({
+        role,
+        content: content.slice(0, MAX_HISTORY_TURN_CHARS),
+      })),
       language,
       service_id: serviceId || null,
+      last_service_id: lastServiceId || undefined,
     }),
   });
 }

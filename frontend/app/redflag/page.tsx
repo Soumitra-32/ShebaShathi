@@ -12,8 +12,21 @@ import {
 } from "../../lib/fees";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../lib/language";
+import { serviceIcon, serviceTone } from "../../components/service-icons";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import NumberField from "../../components/number-field";
+import { parseAmount } from "../../lib/numbers";
 
 type Lang = "bn" | "en";
+
+function ServiceTile({ serviceId }: { serviceId: string }) {
+  const Icon = serviceIcon(serviceId);
+  return (
+    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${serviceTone(serviceId)}`}>
+      <Icon size={20} aria-hidden="true" />
+    </span>
+  );
+}
 
 export default function FeeCheckPage() {
   const { t } = useTranslation("translation");
@@ -34,7 +47,11 @@ export default function FeeCheckPage() {
       const data = await getFeeSchedules();
       setCatalog(data);
       setOffline(Boolean((data as { offline_fallback?: boolean }).offline_fallback));
-      setServiceId((current) => current || data.services.find((service) => service.available)?.service_id || "");
+      // The fee list links here as /redflag?service=<id>.
+      const requested = new URLSearchParams(window.location.search).get("service");
+      const known = data.services.find((service) => service.service_id === requested);
+      const initial = known ?? data.services.find((service) => service.available);
+      setServiceId((current) => current || initial?.service_id || "");
     } catch {
       setErrorKey("error");
     } finally {
@@ -67,8 +84,8 @@ export default function FeeCheckPage() {
 
   const comparison = useMemo(() => {
     if (!calculation?.ok) return null;
-    const amount = Number(claimed);
-    if (!claimed.trim() || !Number.isFinite(amount) || amount < 0) return null;
+    const amount = parseAmount(claimed);
+    if (amount === null) return null;
     return compareWithClaimed(calculation.total, amount);
   }, [calculation, claimed]);
 
@@ -88,18 +105,12 @@ export default function FeeCheckPage() {
   const isEn = currentLang === "en";
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8">
-      <div className="mx-auto max-w-3xl">
-        <header className="mb-6">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t("fees.title")}</h1>
-            <p className="mt-2 text-slate-600">{t("fees.intro")}</p>
-          </div>
+    <main className="page">
+        <header className="page-head">
+          <h1>{t("fees.title")}</h1>
+          <p>{t("fees.intro")}</p>
+          <p className="!text-sm">{t("fees.privacy")}</p>
         </header>
-
-        <section className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p>{t("fees.privacy")}</p>
-        </section>
 
         {loading && (
           <p role="status" className="rounded-xl border border-slate-200 bg-white p-4 text-slate-700">
@@ -112,7 +123,7 @@ export default function FeeCheckPage() {
             <button
               type="button"
               onClick={() => void load()}
-              className="mt-3 min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-medium text-white"
+              className="btn-primary mt-3 text-xs"
             >
               {t("common.retry")}
             </button>
@@ -120,19 +131,20 @@ export default function FeeCheckPage() {
         )}
 
         {!loading && !errorKey && catalog && (
-          <div className="space-y-5">
-            <fieldset className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <legend className="px-1 text-sm font-semibold text-slate-800">{t("fees.service")}</legend>
-              <p className="mb-3 text-xs text-slate-500">{t("fees.serviceHint")}</p>
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-8">
+            <div className="min-w-0 space-y-6">
+            <fieldset>
+              <legend className="text-lg font-bold text-slate-900">{t("fees.service")}</legend>
+              <p className="mb-3 text-sm text-slate-600">{t("fees.serviceHint")}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {catalog.services.map((item) => (
                   <label
                     key={item.service_id}
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 bg-white p-3 transition-colors duration-150 ${
                       serviceId === item.service_id
-                        ? "border-indigo-600 bg-indigo-50"
-                        : "border-slate-200 hover:border-slate-300"
-                    } ${item.available ? "" : "opacity-80"}`}
+                        ? "border-brand-700 !bg-emerald-50"
+                        : "border-slate-200 hover:border-emerald-300"
+                    }`}
                   >
                     <input
                       type="radio"
@@ -140,17 +152,18 @@ export default function FeeCheckPage() {
                       value={item.service_id}
                       checked={serviceId === item.service_id}
                       onChange={() => setServiceId(item.service_id)}
-                      className="mt-1 h-4 w-4 accent-indigo-700"
+                      className="h-5 w-5 shrink-0"
                     />
+                    <ServiceTile serviceId={item.service_id} />
                     <span>
                       <span className="block font-semibold text-slate-900">
                         {currentLang === "bn" ? item.label_bn : item.label_en}
                       </span>
-                      <span className="block text-xs text-slate-600">
+                      <span className="block text-sm text-slate-600">
                         {currentLang === "bn" ? item.authority_bn : item.authority_en}
                       </span>
                       {!item.available && (
-                        <span className="mt-1 block text-xs font-medium text-amber-700">
+                        <span className="mt-1 block text-sm font-medium text-amber-800">
                           {t("fees.unavailable")}
                         </span>
                       )}
@@ -180,7 +193,7 @@ export default function FeeCheckPage() {
             )}
 
             {service && service.available && (
-              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {parameters.map((parameter) => (
                     <label key={parameter.id} className="block text-sm font-semibold text-slate-800">
@@ -198,13 +211,11 @@ export default function FeeCheckPage() {
                           ))}
                         </select>
                       ) : (
-                        <input
-                          type="number"
-                          inputMode="numeric"
+                        <NumberField
                           min={parameter.min ?? 0}
                           max={parameter.max ?? 100}
-                          value={selection[parameter.id] ?? ""}
-                          onChange={(event) => updateParameter(parameter.id, event.target.value)}
+                          value={selection[parameter.id] ? Number(selection[parameter.id]) : null}
+                          onValue={(value) => updateParameter(parameter.id, value === null ? "" : String(value))}
                           className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal"
                         />
                       )}
@@ -219,20 +230,26 @@ export default function FeeCheckPage() {
                     {t("fees.claimed")}
                     <input
                       id="claimed-amount"
-                      type="number"
-                      inputMode="numeric"
-                      min="0"
-                      step="1"
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      maxLength={16}
                       value={claimed}
                       onChange={(event) => setClaimed(event.target.value)}
                       className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal"
                     />
                     <span className="mt-1 block text-xs font-normal text-slate-600">{t("fees.claimedHint")}</span>
+                    {claimed.trim() && parseAmount(claimed) === null ? (
+                      <span role="alert" className="mt-1 block text-xs font-medium text-red-700">{t("common.wholeNumber")}</span>
+                    ) : null}
                   </label>
                 </div>
               </section>
             )}
 
+            </div>
+
+            <div className="min-w-0 space-y-4 lg:sticky lg:top-24">
             {offline && (
               <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
                 {t("fees.offline")}
@@ -248,10 +265,10 @@ export default function FeeCheckPage() {
             {calculation?.ok && (
               <section
                 aria-live="polite"
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                className="card-modern p-5 sm:p-6"
               >
-                <h2 className="text-xl font-bold text-slate-900">{t("fees.breakdown")}</h2>
-                <dl className="mt-4 space-y-3">
+                <h2 className="text-lg font-bold text-slate-900">{t("fees.breakdown")}</h2>
+                <dl className="mt-4 space-y-3 tabular-nums">
                   {calculation.components.map((component) => (
                     <div key={component.id} className="flex justify-between gap-4">
                       <dt className="text-slate-700">
@@ -261,41 +278,49 @@ export default function FeeCheckPage() {
                     </div>
                   ))}
                   <div className="flex justify-between gap-4 border-t pt-3 text-lg font-bold">
-                    <dt>{t("fees.officialTotal")}</dt>
-                    <dd>{money(calculation.total)}</dd>
+                    <dt className="text-slate-900">{t("fees.officialTotal")}</dt>
+                    <dd className="text-2xl font-bold text-brand-700">{money(calculation.total)}</dd>
                   </div>
                 </dl>
 
                 {comparison && (
-                  <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="font-semibold text-slate-900">
+                  <div className={`mt-5 rounded-xl border p-4.5 ${
+                    comparison.status === "higher"
+                      ? "border-red-200 bg-red-50/80 text-red-900"
+                      : comparison.status === "equal"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+                      : "border-slate-200 bg-slate-50 text-slate-800"
+                  }`}>
+                    <p className="flex items-start gap-2 text-base font-bold">
+                      {comparison.status === "higher" && <AlertTriangle size={19} className="mt-0.5 shrink-0" aria-hidden="true" />}
+                      {comparison.status === "equal" && <CheckCircle2 size={19} className="mt-0.5 shrink-0" aria-hidden="true" />}
                       {comparison.status === "higher"
                         ? t("fees.higher")
                         : comparison.status === "equal"
                           ? t("fees.equal")
                           : t("fees.lower")}
                     </p>
-                    <dl className="mt-3 space-y-2 text-sm">
+                    <dl className="mt-3 space-y-2 text-sm tabular-nums">
                       <div className="flex justify-between gap-4">
                         <dt className="text-slate-600">{t("fees.claimed")}</dt>
-                        <dd>{money(comparison.claimed)}</dd>
+                        <dd className="font-semibold">{money(comparison.claimed)}</dd>
                       </div>
                       <div className="flex justify-between gap-4">
                         <dt className="text-slate-600">{t("fees.officialTotal")}</dt>
-                        <dd>{money(comparison.official)}</dd>
+                        <dd className="font-semibold">{money(comparison.official)}</dd>
                       </div>
-                      <div className="flex justify-between gap-4">
+                      <div className="flex justify-between gap-4 pt-1 border-t border-slate-200/50">
                         <dt className="text-slate-600">{t("fees.difference")}</dt>
-                        <dd className="font-semibold">
-                          {money(Math.abs(comparison.difference))} ({comparison.differencePct}%)
+                        <dd className={`font-bold ${comparison.status === "higher" ? "text-red-700" : "text-emerald-800"}`}>
+                          {money(Math.abs(comparison.difference))} ({new Intl.NumberFormat(currentLang === "bn" ? "bn-BD" : "en-US", { maximumFractionDigits: 2 }).format(Math.abs(comparison.differencePct))}%)
                         </dd>
                       </div>
                     </dl>
                   </div>
                 )}
 
-                <div className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-                  <p className="font-semibold">{t("fees.assumptions")}</p>
+                <div className="mt-5 border-t border-slate-200 pt-4 text-sm text-slate-700">
+                  <p className="font-semibold text-slate-900">{t("fees.assumptions")}</p>
                   <p className="mt-1">
                     {currentLang === "bn"
                       ? calculation.service?.scope_note_bn || t("fees.assumptionsDefault")
@@ -309,9 +334,9 @@ export default function FeeCheckPage() {
                   <p className="mt-2">{t("fees.noThirdParty")}</p>
                 </div>
 
-                <p className="mt-4 text-xs text-slate-600">
+                <p className="mt-4 text-sm text-slate-600">
                   {t("fees.source")}:{" "}
-                  <a href={calculation.service?.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+                  <a href={calculation.service?.source_url} target="_blank" rel="noopener noreferrer" className="underline [overflow-wrap:anywhere]">
                     {calculation.service?.source_url}
                   </a>{" "}
                   · {t("fees.verified")}: {calculation.service?.last_verified}
@@ -319,14 +344,14 @@ export default function FeeCheckPage() {
               </section>
             )}
 
-            <p className="mt-6 text-xs text-slate-500">
-              {currentLang === "bn"
-                ? "ShebaShathi BD একটি স্বাধীন নাগরিক সহায়তা টুল, সরকারি ওয়েবসাইট নয়। চূড়ান্ত অঙ্ক সরকারি পোর্টালে যাচাই করুন।"
-                : "ShebaShathi BD is an independent citizen-help tool, not a government website. Confirm the final amount on the official portal."}
-            </p>
+            </div>
           </div>
         )}
-      </div>
+        <p className="mt-8 max-w-prose text-sm text-slate-600">
+          {currentLang === "bn"
+            ? "ShebaShathi BD একটি স্বাধীন নাগরিক সহায়তা টুল, সরকারি ওয়েবসাইট নয়। চূড়ান্ত অঙ্ক সরকারি পোর্টালে যাচাই করুন।"
+            : "ShebaShathi BD is an independent citizen-help tool, not a government website. Confirm the final amount on the official portal."}
+        </p>
     </main>
   );
 }

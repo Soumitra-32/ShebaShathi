@@ -34,9 +34,15 @@ _SERVICE_TERMS: tuple[str, ...] = (
     "driving licence", "driving license", "driving licences", "driving licenses",
     "driving", "brta", "learner licence", "learner license",
     "motorcycle", "motorbike", "smart card",
+    "পেশাদার লাইসেন্স", "ডুপ্লিকেট লাইসেন্স", "স্মার্ট কার্ড লাইসেন্স",
+    "professional licence", "professional license", "duplicate licence",
+    "duplicate license",
     # Land
     "land mutation", "land record", "land ownership", "transfer ownership",
     "inherited land", "mutation", "namjari",
+    # Banglish and voter registration (kept in step with the intake router)
+    "jonmo nibondhon", "jonmo nibondon", "jonmo sonod", "mrittu nibondhon",
+    "mrittu sonod", "new voter", "notun voter", "voter registration", "নতুন ভোটার", "ভোটার হ",
     # Bangla
     "পাসপোর্ট", "ই-পাসপোর্ট", "ভ্রমণ নথি", "এনআইডি", "জাতীয় পরিচয়পত্র",
     "পরিচয়পত্র", "ভোটার আইডি", "জন্ম নিবন্ধন", "জন্ম সনদ", "জন্ম সার্টিফিকেট",
@@ -53,6 +59,9 @@ _UNSUPPORTED_SERVICE_RE = re.compile(
     r"|\b(?:travel\s+agency|passport\s+photo\s+shop|route)\s+permit\b"
     r"|\bvehicle\s+registration\b"
     r"|\benvironmental\s+clearance\b"
+    r"|\binternational\s+driving\s+(?:licen[cs]e|permit)|আন্তর্জাতিক\s+(?:ড্রাইভিং|লাইসেন্স)"
+    r"|(?:how much|rate|pay)[^.?]*\bland\s+(?:development\s+)?tax\b"
+    r"|(?:উন্নয়ন\s*কর|ভূমি\s*কর|খাজনা)[^।?]*(?:কত|হার|পরিশোধ কর|দেব|দিতে)"
     r"|(?:ট্রেড|অগ্নি|বন্দুক|ব্যবসা|ওষুধ|ভ্রমণ\s+এজেন্সি)\s*লাইসেন্স",
     re.IGNORECASE,
 )
@@ -66,12 +75,12 @@ _TASK_TERMS: tuple[str, ...] = (
     "damaged", "biometric", "biometrics", "photo", "photograph", "photographs",
     "payment", "pay", "challan", "eligibility", "apply", "application",
     "appointment", "delivery", "waiting time", "processing time", "verify",
-    "verification", "track",
+    "verification", "track", "collect", "collection",
     # Bangla
     "ফি", "টাকা", "মূল্য", "কত", "কাগজ", "কাগজপত্র", "নথি", "প্রয়োজন", "শর্ত",
     "ধাপ", "পদ্ধতি", "প্রক্রিয়া", "অবস্থা", "স্ট্যাটাস", "যাচাই", "নবায়ন",
     "সংশোধন", "হারানো", "বায়োমেট্রিক", "ছবি", "ফটো", "পেমেন্ট", "পরিশোধ",
-    "চালান", "আবেদন", "অ্যাপয়েন্টমেন্ট", "ডেলিভারি", "সময়",
+    "চালান", "সংগ্রহ", "আবেদন", "অ্যাপয়েন্টমেন্ট", "ডেলিভারি", "সময়",
     # Banglish
     "koto", "kagaj", "nothi", "proyojon", "dharap", "poddhoti", "obostha",
     "jachai", "nobayon", "songshodhon", "harano", "chobi", "chalan",
@@ -115,6 +124,34 @@ def asks_about_task(question: str) -> bool:
     """True when the text uses a service-task word but names no service."""
     text = (question or "").casefold()
     return bool(text.strip()) and _matches(text, _TASK_TERMS)
+
+
+_WORD_WITH_FI_RE = re.compile(r"[\u0980-\u09ff]*ফি[\u0980-\u09ff]*")
+_FEE_WORD_RE = re.compile(r"ফি(?:র|তে|স|সের|ও|ই|টা|টি|গুলো|সহ|য়ের|\u09af\u09bc\u09c7\u09b0)?|[\u0980-\u09ff]+ফি")
+
+# "How many days?" is about time, although Bangla uses "কত" for both.
+_DURATION_RE = re.compile(
+    r"কত\s*(?:দিন|সময়|সময়|মাস|সপ্তাহ|ঘণ্টা|ঘন্টা|বছর)|\b(?:how long|how many (?:days|weeks|months|years)|koto (?:din|somoy))\b"
+)
+
+
+def asks_duration(question: str) -> bool:
+    """True when the question asks how long something takes, not what it costs."""
+    value = topic_text(question)
+    return bool(_DURATION_RE.search(value)) and not re.search(r"ফি|টাকা|খরচ|\b(?:fees?|cost|price|taka)\b", value)
+
+
+def topic_text(question: str) -> str:
+    """Case-folded question for topic-word matching.
+
+    Bangla topic words are matched as substrings, and "ফি" (fee) is also part
+    of "অফিস" (office), "ভেরিফিকেশন" (verification) and "ফিঙ্গারপ্রিন্ট"
+    (fingerprint). Only a real fee word keeps it.
+    """
+    return _WORD_WITH_FI_RE.sub(
+        lambda match: match.group() if _FEE_WORD_RE.fullmatch(match.group()) else match.group().replace("ফি", " "),
+        (question or "").casefold(),
+    )
 
 
 def is_explicitly_unsupported(question: str) -> bool:
@@ -323,11 +360,11 @@ def semantic_in_scope(question: str) -> bool:
 
 SCOPE_CLARIFICATION_BN = (
     "কোন সেবা সম্পর্কে জানতে চান? উপরের তালিকা থেকে পাসপোর্ট, NID, "
-    "জন্ম বা মৃত্যু নিবন্ধন, অথবা ড্রাইভিং লাইসেন্স নির্বাচন করুন।"
+    "জন্ম বা মৃত্যু নিবন্ধন, ড্রাইভিং লাইসেন্স অথবা ভূমি নামজারি নির্বাচন করুন।"
 )
 SCOPE_CLARIFICATION_EN = (
     "Which service do you mean? Choose e-Passport, NID, birth or death "
-    "registration, or driving licence from the list above."
+    "registration, driving licence, or land mutation from the list above."
 )
 
 

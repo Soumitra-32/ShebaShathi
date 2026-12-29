@@ -1,4 +1,5 @@
-﻿from fastapi.testclient import TestClient
+﻿import pytest
+from fastapi.testclient import TestClient
 
 from app.main import app
 
@@ -60,3 +61,32 @@ def test_copilot_api_returns_flat_verified_citation(monkeypatch):
     assert result["grounded"] is True
     assert result["retrieved_chunks"][0]["id"] == "source-chunk"
     assert result["citations"][0]["url"] == chunk["metadata"]["source_url"]
+
+
+def _raise(*args, **kwargs):
+    raise RuntimeError("internal detail that must not leak")
+
+
+@pytest.mark.parametrize("target, path, body, message", [
+    ("fees_engine.calculate", "/api/fees/calculate",
+     {"pages": 48, "validity_years": 5, "delivery": "regular"}, "The fee could not be calculated."),
+    ("redflag_engine.check", "/api/redflag/check",
+     {"claimed_amount": 7000, "pages": 48, "validity_years": 10, "delivery": "regular"}, "The fee could not be checked."),
+    ("grs_drafter.generate", "/api/grs/draft",
+     {"incident_date": "2026-10-02", "location": "Dhaka", "misconduct_type": "delay",
+      "description": "The application is delayed.", "language": "en"}, "The complaint draft could not be generated."),
+])
+def test_internal_errors_name_the_operation_that_failed(monkeypatch, target, path, body, message):
+    monkeypatch.setattr(f"app.main.{target}", _raise)
+    response = client.post(path, json=body)
+    assert response.status_code == 500
+    assert response.json()["error"] == {"code": "INTERNAL_ERROR", "message": message}
+
+
+def test_unsupported_service_is_reported_as_not_found():
+    response = client.post("/api/copilot/ask", json={
+        "question": "What is the fee for a trade licence?", "language": "en", "service_id": "epassport",
+    })
+    assert response.status_code == 200
+    assert response.json()["generation_mode"] == "not_found"
+    assert response.json()["answer_found"] is False

@@ -9,11 +9,14 @@ def _chunk(chunk_id="chunk-1", text="Express fee is 6325 taka."):
 
 
 class FakeCollection:
+    def __init__(self):
+        self.calls: list[dict | None] = []
+
     def count(self):
         return 2
 
     def query(self, **kwargs):
-        assert kwargs["where"] == {"section": "fees"}
+        self.calls.append(kwargs.get("where"))
         return {"ids": [["chunk-1", "chunk-2"]],
                 "documents": [["Express fee is 6325 taka.", "Regular fee is 4025 taka."]],
                 "metadatas": [[_chunk()["metadata"], _chunk("chunk-2")["metadata"]]],
@@ -21,13 +24,18 @@ class FakeCollection:
 
 
 def test_retrieval_returns_chunk_ids_scores_and_applies_min_similarity(monkeypatch):
-    monkeypatch.setattr(retriever, "_collection", lambda: FakeCollection())
+    collection = FakeCollection()
+    monkeypatch.setattr(retriever, "_collection", lambda: collection)
     monkeypatch.setattr(retriever, "embed_query", lambda query: [0.1, 0.2])
     docs = retriever.retrieve("What is the express fee?", min_score=0.5)
     assert len(docs) == 1
     assert docs[0]["id"] == "chunk-1"
     assert docs[0]["score"] == 0.9
     assert docs[0]["metadata"]["source_url"].startswith("https://")
+    # The section hint is a boost, not a gate: both the focused and the
+    # unfiltered query run and their results are merged.
+    assert {"section": "fees"} in collection.calls
+    assert None in collection.calls
 
 
 def test_retrieval_queries_a_real_persistent_chroma_collection(tmp_path, monkeypatch):

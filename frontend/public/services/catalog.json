@@ -1,6 +1,6 @@
 {
   "catalog_version": "1.0",
-  "last_updated": "2026-10-17",
+  "last_updated": "2026-12-24",
   "disclaimer_bn": "ShebaShathi BD একটি স্বাধীন নাগরিক সহায়তা টুল, কোনো সরকারি ওয়েবসাইট নয়। চূড়ান্ত তথ্য সবসময় সংশ্লিষ্ট সরকারি পোর্টালে যাচাই করুন।",
   "disclaimer_en": "ShebaShathi BD is an independent citizen-help tool, not a government website. Always confirm final details on the relevant official portal.",
   "services": [
@@ -13,12 +13,12 @@
       "summary_bn": "নতুন আবেদন, নবায়ন/রি-ইস্যু এবং হারানো পাসপোর্টের জন্য প্রয়োজনীয় নথি ও ধাপ। ফি ও বিতরণ সময় আলাদা ফি বিভাগে দেখুন।",
       "summary_en": "Documents and steps for new applications, renewal/re-issue, and lost passports. See the separate Fee section for amounts and delivery timelines.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15",
+      "last_verified": "2026-12-24",
       "review_status": "fresh",
       "review_after_days": 180,
-      "last_checked": "2026-11-05T10:54:26+00:00",
-      "source_check_status": "unchanged",
-      "source_check_pending_review": false,
+      "last_checked": "2026-11-17T10:45:25+00:00",
+      "source_check_status": "changed",
+      "source_check_pending_review": true,
       "source_check_interval_hours": 24,
       "enabled": true,
       "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে epassport.gov.bd দেখুন।",
@@ -72,12 +72,12 @@
       "summary_bn": "নতুন জন্ম নিবন্ধন, তথ্য সংশোধন, সনদ পুনঃমুদ্রণ, বাতিল এবং তথ্য অনুসন্ধানের প্রস্তুতি। আবেদন ও চূড়ান্ত নথি সংশ্লিষ্ট নিবন্ধক অফিসে যাচাই করুন।",
       "summary_en": "Prepare for new birth registration, correction, certificate reprint, cancellation, and record verification. Confirm final documents with your local registrar office.",
       "source_url": "https://bdris.gov.bd/",
-      "last_verified": "2026-10-17",
+      "last_verified": "2026-12-24",
       "review_status": "fresh",
       "review_after_days": 180,
-      "last_checked": "2026-11-05T10:54:27+00:00",
-      "source_check_status": "unchanged",
-      "source_check_pending_review": false,
+      "last_checked": "2026-11-17T10:45:34+00:00",
+      "source_check_status": "changed",
+      "source_check_pending_review": true,
       "source_check_interval_hours": 24,
       "enabled": true,
       "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে bdris.gov.bd দেখুন অথবা স্থানীয় নিবন্ধক অফিসে যোগাযোগ করুন।",
@@ -97,6 +97,16 @@
           "label_bn": "জন্ম ও মৃত্যু নিবন্ধন বিধিমালা, ২০১৮",
           "label_en": "Birth and Death Registration Rules, 2018",
           "url": "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"
+        },
+        {
+          "label_bn": "জন্ম নিবন্ধনের আবেদন প্রক্রিয়া (রেজিস্ট্রার জেনারেল)",
+          "label_en": "Birth registration process (Registrar General)",
+          "url": "https://orgbdr.gov.bd/pages/static-pages/6922db5f933eb65569e09bfd"
+        },
+        {
+          "label_bn": "BDRIS সেবার সময়সূচির বিজ্ঞপ্তি",
+          "label_en": "Notice on BDRIS service hours",
+          "url": "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88"
         }
       ],
       "tasks": [
@@ -144,9 +154,9 @@
       "last_verified": "2026-10-17",
       "review_status": "fresh",
       "review_after_days": 180,
-      "last_checked": "2026-11-05T10:54:28+00:00",
-      "source_check_status": "unchanged",
-      "source_check_pending_review": false,
+      "last_checked": "2026-11-17T10:45:35+00:00",
+      "source_check_status": "changed",
+      "source_check_pending_review": true,
       "source_check_interval_hours": 24,
       "enabled": true,
       "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে services.nidw.gov.bd দেখুন অথবা নির্বাচন কমিশন হেল্পলাইন ১০৫-এ যোগাযোগ করুন।",
@@ -192,15 +202,15 @@
       "service_name_en": "Driving Licence",
       "authority_bn": "বাংলাদেশ রোড ট্রান্সপোর্ট অথরিটি (BRTA)",
       "authority_en": "Bangladesh Road Transport Authority (BRTA)",
-      "summary_bn": "লার্নার/শিক্ষানবিশ, স্মার্ট কার্ড ড্রাইভিং লাইসেন্স, নবায়ন এবং ডুপ্লিকেট লাইসেন্সের প্রস্তুতি। আবেদন BRTA সার্ভিস পোর্টালে সম্পন্ন করুন।",
-      "summary_en": "Prepare for a learner permit, a smart-card driving licence, renewal, and a duplicate licence. Apply on the BRTA Service Portal.",
-      "source_url": "https://bsp.brta.gov.bd/drivingLicense",
-      "last_verified": "2026-10-17",
+      "summary_bn": "লার্নার/শিক্ষানবিশ, স্মার্ট কার্ড ড্রাইভিং লাইসেন্স, নবায়ন এবং ডুপ্লিকেট লাইসেন্সের প্রস্তুতি। আবেদন ও ফি পরিশোধ BRTA সার্ভিস পোর্টালে সম্পন্ন করুন।",
+      "summary_en": "Prepare for a learner permit, a smart-card driving licence, renewal, and a duplicate licence. Apply and pay on the BRTA Service Portal.",
+      "source_url": "https://brta.gov.bd/pages/static-pages/6922e0e7933eb65569e2919e",
+      "last_verified": "2026-12-24",
       "review_status": "fresh",
       "review_after_days": 180,
-      "last_checked": "2026-11-05T10:54:29+00:00",
-      "source_check_status": "unchanged",
-      "source_check_pending_review": false,
+      "last_checked": "2026-11-17T10:45:40+00:00",
+      "source_check_status": "changed",
+      "source_check_pending_review": true,
       "source_check_interval_hours": 24,
       "enabled": true,
       "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে bsp.brta.gov.bd দেখুন অথবা নিকটস্থ BRTA সার্কেল অফিসে যোগাযোগ করুন।",
@@ -214,12 +224,12 @@
         {
           "label_bn": "ড্রাইভিং লাইসেন্স প্রক্রিয়া",
           "label_en": "Driving licence procedure",
-          "url": "https://bsp.brta.gov.bd/drivingLicense"
+          "url": "https://brta.gov.bd/pages/static-pages/6922e0e7933eb65569e2919e"
         },
         {
-          "label_bn": "ফি ক্যালকুলেটর",
-          "label_en": "Fee calculator",
-          "url": "https://bsp.brta.gov.bd/feeCalculator"
+          "label_bn": "BRTA-এর সেবা মূল্যের তালিকা",
+          "label_en": "BRTA fee list",
+          "url": "https://brta.gov.bd/pages/static-pages/6addd34265d13e4ec446546c"
         }
       ],
       "tasks": [
@@ -253,22 +263,22 @@
       "authority_en": "Office of the Registrar General, Birth and Death Registration",
       "summary_bn": "নতুন মৃত্যু নিবন্ধন, তথ্য সংশোধন, সনদ পুনঃমুদ্রণ এবং তথ্য যাচাইয়ের প্রস্তুতি। আবেদন BDRIS-এ সম্পন্ন করুন এবং চূড়ান্ত নথি নিবন্ধক অফিসে যাচাই করুন।",
       "summary_en": "Prepare for new death registration, correction, certificate reprint, and record verification. Apply on BDRIS and confirm final documents with the registrar office.",
-      "source_url": "https://bdris.gov.bd/dr/application",
-      "last_verified": "2026-10-17",
+      "source_url": "https://bdris.gov.bd/",
+      "last_verified": "2026-12-24",
       "review_status": "fresh",
       "review_after_days": 180,
-      "last_checked": "2026-11-05T10:54:29+00:00",
-      "source_check_status": "unchanged",
-      "source_check_pending_review": false,
+      "last_checked": "2026-11-17T10:45:43+00:00",
+      "source_check_status": "changed",
+      "source_check_pending_review": true,
       "source_check_interval_hours": 24,
       "enabled": true,
       "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে bdris.gov.bd দেখুন অথবা স্থানীয় নিবন্ধক অফিসে যোগাযোগ করুন।",
       "fallback_en": "The available official sources do not specify this. Please check bdris.gov.bd or contact your local registrar office.",
       "official_links": [
         {
-          "label_bn": "নতুন মৃত্যু নিবন্ধন আবেদন",
-          "label_en": "New death registration application",
-          "url": "https://bdris.gov.bd/dr/application"
+          "label_bn": "BDRIS হোম পেজ (মেনু: মৃত্যু নিবন্ধন → নতুন মৃত্যু নিবন্ধন আবেদন)",
+          "label_en": "BDRIS home page (menu: Death Registration → New DR Application)",
+          "url": "https://bdris.gov.bd/"
         },
         {
           "label_bn": "মৃত্যু তথ্য অনুসন্ধান (everify)",
@@ -279,6 +289,11 @@
           "label_bn": "জন্ম ও মৃত্যু নিবন্ধন বিধিমালা, ২০১৮",
           "label_en": "Birth and Death Registration Rules, 2018",
           "url": "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"
+        },
+        {
+          "label_bn": "BDRIS সেবার সময়সূচির বিজ্ঞপ্তি",
+          "label_en": "Notice on BDRIS service hours",
+          "url": "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88"
         }
       ],
       "tasks": [
@@ -316,7 +331,7 @@
       "last_verified": "2026-11-05",
       "review_status": "fresh",
       "review_after_days": 180,
-      "last_checked": "2026-11-05T10:54:30+00:00",
+      "last_checked": "2026-11-17T10:45:43+00:00",
       "source_check_status": "unchanged",
       "source_check_pending_review": false,
       "source_check_interval_hours": 24,

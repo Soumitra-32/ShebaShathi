@@ -181,8 +181,8 @@ ShebaShathi BD is deliberately limited:
 | **e-Passport** | First application (adult), minor, renewal, lost passport | Department of Immigration and Passports | [epassport.gov.bd](https://epassport.gov.bd/) |
 | **Birth registration** | New registration, correction, reprint, cancellation, verification, status | Office of the Registrar General, Birth and Death Registration | [bdris.gov.bd](https://bdris.gov.bd/) |
 | **National ID (NID)** | New registration, correction, reissue | Bangladesh Election Commission (NID Wing) | [services.nidw.gov.bd](https://services.nidw.gov.bd/) |
-| **Driving licence** | Learner, smart card, renewal, duplicate | Bangladesh Road Transport Authority (BRTA) | [bsp.brta.gov.bd](https://bsp.brta.gov.bd/drivingLicense) |
-| **Death registration** | New registration, correction, reprint, verification | Office of the Registrar General, Birth and Death Registration | [bdris.gov.bd/dr](https://bdris.gov.bd/dr/application) |
+| **Driving licence** | Learner, smart card, renewal, duplicate | Bangladesh Road Transport Authority (BRTA) | [bsp.brta.gov.bd](https://bsp.brta.gov.bd/) |
+| **Death registration** | New registration, correction, reprint, verification | Office of the Registrar General, Birth and Death Registration | [bdris.gov.bd](https://bdris.gov.bd/) |
 | **Land mutation** | New mutation, review, track status | Ministry of Land | [mutation.land.gov.bd](https://mutation.land.gov.bd/nirdeshika) |
 
 Service rules live in `data/services/*.json`. The loader fails closed if a rule is missing a `service_id`, an `https` source URL, or a verification date.
@@ -326,6 +326,8 @@ python -m venv .venv
 pip install -r backend/requirements-dev.txt
 $env:PYTHONPATH = "backend"
 python -m app.rag.ingest --rebuild
+# Short on memory? Same index in about 370 MB, without PyTorch, in 2-3 minutes:
+# python -m app.rag.ingest --rebuild --low-memory
 uvicorn app.main:app --reload --app-dir backend --env-file .env
 ```
 

@@ -34,6 +34,9 @@ export interface SpeechState {
 export const SPEECH_MODEL_ID = "onnx-community/whisper-base";
 export const SPEECH_MODEL_LABEL = "Whisper (base), running locally";
 
+/** Hard cap on one recording so a long take cannot fill memory. */
+export const MAX_RECORDING_MS = 60_000;
+
 type TransformersModule = typeof import("@huggingface/transformers");
 
 let transformersPromise: Promise<TransformersModule> | null = null;
@@ -142,8 +145,11 @@ export class LocalSpeechRecorder {
   private stream: MediaStream | null = null;
   private recorder: MediaRecorder | null = null;
   private chunks: Blob[] = [];
+  private startedAt: number | null = null;
+  private limitTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopPromise: Promise<Float32Array> | null = null;
 
-  async start(): Promise<void> {
+  async start(options: { onLimitReached?: () => void } = {}): Promise<void> {
     if (!isSpeechSupported()) {
       throw new SpeechError("unsupported", "This browser cannot record audio locally.");
     }
@@ -158,43 +164,79 @@ export class LocalSpeechRecorder {
     }
 
     this.chunks = [];
+    this.stopPromise = null;
+    this.startedAt = Date.now();
     const mimeType = pickMimeType();
     this.recorder = new MediaRecorder(this.stream, mimeType ? { mimeType } : undefined);
     this.recorder.ondataavailable = (event) => {
       if (event.data && event.data.size > 0) this.chunks.push(event.data);
     };
     this.recorder.start(250);
+    this.limitTimer = setTimeout(() => {
+      this.limitTimer = null;
+      options.onLimitReached?.();
+      // Stop recording even if the caller does not react to the callback.
+      void this.stop().catch(() => undefined);
+    }, MAX_RECORDING_MS);
+  }
+
+  /** Milliseconds recorded so far, capped at the maximum. */
+  elapsedMs(): number {
+    if (this.startedAt === null) return 0;
+    return Math.min(MAX_RECORDING_MS, Math.max(0, Date.now() - this.startedAt));
+  }
+
+  /** Milliseconds left before the automatic stop. */
+  remainingMs(): number {
+    return Math.max(0, MAX_RECORDING_MS - this.elapsedMs());
   }
 
   /** Stop recording and return 16 kHz mono samples. */
   async stop(): Promise<Float32Array> {
+    if (this.stopPromise) return this.stopPromise;
     const recorder = this.recorder;
     if (!recorder) throw new SpeechError("failed", "No recording was running.");
-    const finished = new Promise<void>((resolve) => {
-      recorder.onstop = () => resolve();
-    });
-    recorder.stop();
-    await finished;
-    this.releaseStream();
+    this.stopPromise = (async () => {
+      this.clearLimitTimer();
+      if (recorder.state !== "inactive") {
+        const finished = new Promise<void>((resolve) => {
+          recorder.onstop = () => resolve();
+        });
+        recorder.stop();
+        await finished;
+      }
+      this.releaseStream();
 
-    const blob = new Blob(this.chunks, { type: recorder.mimeType || "audio/webm" });
-    this.chunks = [];
-    if (blob.size === 0) throw new SpeechError("no_speech", "No audio was captured.");
-    return decodeToMono16k(await blob.arrayBuffer());
+      const blob = new Blob(this.chunks, { type: recorder.mimeType || "audio/webm" });
+      this.chunks = [];
+      if (blob.size === 0) throw new SpeechError("no_speech", "No audio was captured.");
+      return decodeToMono16k(await blob.arrayBuffer());
+    })();
+    return this.stopPromise;
   }
 
   /** Stop recording and discard the audio. */
   cancel(): void {
+    this.clearLimitTimer();
     try {
       if (this.recorder && this.recorder.state !== "inactive") this.recorder.stop();
     } catch {
       // The recorder was already stopped.
     }
     this.chunks = [];
+    this.startedAt = null;
     this.releaseStream();
   }
 
+  private clearLimitTimer(): void {
+    if (this.limitTimer !== null) {
+      clearTimeout(this.limitTimer);
+      this.limitTimer = null;
+    }
+  }
+
   private releaseStream(): void {
+    this.clearLimitTimer();
     this.recorder = null;
     if (this.stream) {
       for (const track of this.stream.getTracks()) track.stop();
@@ -220,6 +262,39 @@ async function decodeToMono16k(data: ArrayBuffer): Promise<Float32Array> {
   }
 }
 
+/** Loudest 50 ms below this level is silence or a muted microphone. */
+const SILENCE_RMS = 0.003;
+
+/** True when no part of the recording is loud enough to be speech. */
+export function isSilent(samples: Float32Array): boolean {
+  const size = 800; // 50 ms at 16 kHz
+  for (let start = 0; start < samples.length; start += size) {
+    const end = Math.min(start + size, samples.length);
+    let sum = 0;
+    for (let index = start; index < end; index += 1) sum += samples[index] * samples[index];
+    if (Math.sqrt(sum / (end - start)) >= SILENCE_RMS) return false;
+  }
+  return true;
+}
+
+/**
+ * True when the text is mostly one short phrase repeated over and over.
+ *
+ * Whisper invents such loops for noise. In a complaint they would read as the
+ * person's own words, so the recording is treated as having no speech.
+ */
+export function isRepeatedLoop(text: string): boolean {
+  const words = text.toLowerCase().split(/[\s,।.!?]+/).filter(Boolean);
+  for (let size = 1; size <= 4; size += 1) {
+    let run = size;
+    for (let index = size; index < words.length; index += 1) {
+      run = words[index] === words[index - size] ? run + 1 : size;
+      if (run >= size * 6 && run >= words.length * 0.6) return true;
+    }
+  }
+  return false;
+}
+
 /** Transcribe 16 kHz mono samples with the local model. */
 export async function transcribeLocally(
   samples: Float32Array,
@@ -228,10 +303,14 @@ export async function transcribeLocally(
   if (!samples || samples.length === 0) {
     throw new SpeechError("no_speech", "No audio was captured.");
   }
+  // The model writes invented words for silence, so it is not asked.
+  if (isSilent(samples)) throw new SpeechError("no_speech", "No sound was recorded.");
   const transcriber = await getTranscriber(options.onProgress);
   const output = await transcriber(samples, { language: options.language ?? "bn" });
   const text = (output?.text ?? "").trim();
-  if (!text) throw new SpeechError("no_speech", "No speech could be recognised.");
+  if (!text || isRepeatedLoop(text)) {
+    throw new SpeechError("no_speech", "No speech could be recognised.");
+  }
   return text;
 }
 

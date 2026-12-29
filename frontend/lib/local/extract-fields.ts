@@ -17,6 +17,8 @@ export interface FieldSuggestion {
 interface LabelPattern {
   field: FieldKey;
   patterns: RegExp[];
+  /** Reject a line that belongs to a different field despite containing the label. */
+  exclude?: RegExp;
 }
 
 const LABELS: LabelPattern[] = [
@@ -58,6 +60,10 @@ const LABELS: LabelPattern[] = [
       /full\s*name/gi,
       /\bname\b/gi,
     ],
+    // "গ্রামের নাম" (village name), "ডাকঘরের নাম", a road or a market is not the
+    // applicant's name. Without this guard the bare "নাম" pattern picks it up.
+    exclude:
+      /(?:গ্রাম|ডাকঘর|ডাক\s*ঘর|রাস্তা|বাজার|পিতা|মাতা|পিতার|মাতার|স্বামী|স্ত্রী|পুলিশ|থানা|জেলা|উপজেলা|বিভাগ|দেশ|ঠিকানা|village|post\s*office|road|market|father|mother|spouse|husband|wife|police|thana|district|address)/i,
   },
 ];
 
@@ -95,6 +101,7 @@ export function suggestFields(text: string): FieldSuggestion[] {
     for (let index = 0; index < lines.length; index += 1) {
       if (used.has(index)) continue;
       const line = lines[index];
+      if (label.exclude?.test(line)) continue;
       let matched: RegExpExecArray | null = null;
       for (const pattern of label.patterns) {
         pattern.lastIndex = 0;

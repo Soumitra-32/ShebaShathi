@@ -43,7 +43,9 @@ export function toAsciiDigits(value: string): string {
 
 /** Trim, collapse repeated spaces, and drop wrapping punctuation. */
 export function normalizeText(value: string): string {
+  // "য়" and "ড়" can be typed in two encodings that look identical.
   return value
+    .normalize("NFC")
     .replace(/[‎‏]/g, "")
     .trim()
     .replace(/\s+/g, " ")

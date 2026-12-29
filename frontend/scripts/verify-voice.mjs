@@ -433,7 +433,7 @@ async function run() {
       await evaluate(session, "document.querySelector('button[aria-pressed]').click()");
       await waitFor(
         session,
-        "document.body.innerText.includes('voice model files are not part of this deployment')",
+        "document.body.innerText.includes('Voice input is not available on this site right now')",
         "missing model message"
       );
       check("missing local voice model is explained", true);
@@ -460,4 +460,7 @@ async function run() {
 run().catch((error) => {
   console.error("[voice] error:", error);
   process.exitCode = 1;
+}).finally(() => {
+  // A closed browser can leave its pipes open and keep Node running.
+  setTimeout(() => process.exit(), 500);
 });

@@ -2,9 +2,23 @@
 Pydantic schemas for request/response validation.
 """
 import re
+import unicodedata
 from datetime import date, datetime
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from typing import Any, Dict, Optional, List, Literal
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
+from typing import Annotated, Any, Dict, Optional, List, Literal
+
+
+def _one_bangla_encoding(value: object) -> object:
+    """Bring typed Bangla to the encoding the code and data use.
+
+    "য়", "ড়" and "ঢ়" can be typed as one character or as two that look the
+    same. Without this, text from some keyboards misses every word list,
+    including the safety and privacy ones.
+    """
+    return unicodedata.normalize("NFC", value) if isinstance(value, str) else value
+
+
+UserText = Annotated[str, BeforeValidator(_one_bangla_encoding)]
 
 _ANSWER_FIELD_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 
@@ -103,7 +117,7 @@ class CopilotAnswer(BaseModel):
 
 
 class CopilotAskRequest(BaseModel):
-    question: str = Field(..., min_length=2, max_length=1000)
+    question: UserText = Field(..., min_length=2, max_length=1000)
     profile: Optional[ServiceProfile] = None
     service_id: Optional[str] = Field(default=None, max_length=40)
     language: Literal["bn", "en"] = "bn"
@@ -117,7 +131,7 @@ class ChatTurn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     role: Literal["user", "assistant"]
-    content: str = Field(..., min_length=1, max_length=1000)
+    content: UserText = Field(..., min_length=1, max_length=1000)
 
 
 class CopilotChatRequest(BaseModel):
@@ -129,9 +143,11 @@ class CopilotChatRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    question: str = Field(..., min_length=2, max_length=1000)
+    question: UserText = Field(..., min_length=2, max_length=1000)
     history: List[ChatTurn] = Field(default_factory=list, max_length=8)
     service_id: Optional[str] = Field(default=None, max_length=40)
+    # The service the previous reply was about; a hint, not a selection.
+    last_service_id: Optional[str] = Field(default=None, max_length=40)
     language: Literal["bn", "en"] = "bn"
     profile: Optional[ServiceProfile] = None
 
@@ -180,10 +196,10 @@ class RedFlagCheckResponse(BaseModel):
 
 class GRSDraftRequest(BaseModel):
     incident_date: str = Field(..., min_length=1, max_length=50)
-    location: str = Field(..., min_length=1, max_length=200)
+    location: UserText = Field(..., min_length=1, max_length=200)
     misconduct_type: Literal["delay", "bribe_demand", "document_refusal", "other"]
     official_ref: Optional[str] = Field(default=None, max_length=200)
-    description: str = Field(..., min_length=1, max_length=2000)
+    description: UserText = Field(..., min_length=1, max_length=2000)
     language: Literal["bn", "en"] = "bn"
 
     @field_validator("incident_date")
@@ -287,7 +303,7 @@ class IntakeRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    text: str = Field(..., min_length=2, max_length=1000)
+    text: UserText = Field(..., min_length=2, max_length=1000)
     language: Literal["bn", "en"] = "bn"
     # A user may confirm or correct the AI's service/task choice. Overrides are
     # validated against the enabled catalog; they never bypass the catalog.
@@ -315,6 +331,8 @@ class IntakeQuestion(BaseModel):
     required: bool = False
     min: Optional[float] = None
     max: Optional[float] = None
+    min_note_bn: Optional[str] = None
+    min_note_en: Optional[str] = None
     label_bn: str
     label_en: str
     options: List[IntakeOption] = Field(default_factory=list)

@@ -7,7 +7,7 @@
   "summary_bn": "নতুন আবেদন, নবায়ন/রি-ইস্যু এবং হারানো পাসপোর্টের জন্য প্রয়োজনীয় নথি ও ধাপ। ফি ও বিতরণ সময় আলাদা ফি বিভাগে দেখুন।",
   "summary_en": "Documents and steps for new applications, renewal/re-issue, and lost passports. See the separate Fee section for amounts and delivery timelines.",
   "source_url": "https://epassport.gov.bd/instructions/instructions",
-  "last_verified": "2026-10-15",
+  "last_verified": "2026-12-24",
   "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে epassport.gov.bd দেখুন।",
   "fallback_en": "The available official sources do not specify this. Please check epassport.gov.bd.",
   "official_links": [
@@ -20,10 +20,10 @@
       "id": "identity_record",
       "label_bn": "বয়স অনুযায়ী জাতীয় পরিচয়পত্র (NID) অথবা ইংরেজি জন্মনিবন্ধন সনদ (BRC)",
       "label_en": "National ID (NID) or English Birth Registration Certificate (BRC), according to age",
-      "notes_bn": "আবেদনকারীর বয়স অনুযায়ী পরিচয়পত্র প্রযোজ্য: ১৮ বছরের কম হলে ইংরেজি BRC; ১৮–২০ বছর হলে NID অথবা ইংরেজি BRC; ২০ বছরের বেশি হলে NID। আবেদনের তথ্য এই নথির সঙ্গে মিলিয়ে পূরণ করুন।",
-      "notes_en": "The official instructions specify English BRC under 18; NID or English BRC from 18 to 20; and NID over 20. Complete the application to match the applicable record.",
+      "notes_bn": "আবেদনকারীর বয়স অনুযায়ী পরিচয়পত্র প্রযোজ্য: ১৮ বছরের কম হলে ইংরেজি BRC; ১৮–২০ বছর হলে NID অথবা ইংরেজি BRC; ২০ বছরের বেশি হলে NID, তবে বিদেশে বাংলাদেশ মিশন থেকে আবেদনের ক্ষেত্রে অনলাইন ইংরেজি BRC গ্রহণযোগ্য। আবেদনের তথ্য এই নথির সঙ্গে মিলিয়ে পূরণ করুন।",
+      "notes_en": "The official instructions specify English BRC under 18; NID or English BRC from 18 to 20; and NID over 20, although an online English BRC is accepted for applications made at Bangladesh missions abroad. Complete the application to match the applicable record.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15"
+      "last_verified": "2026-12-24"
     },
     {
       "id": "parent_nid",
@@ -32,7 +32,7 @@
       "notes_bn": "১৮ বছরের কম বয়সী আবেদনকারীর নিজের NID না থাকলে আবেদনপত্রে পিতা অথবা মাতার NID নম্বর দিতে হবে।",
       "notes_en": "For an applicant under 18 without an NID, the application must include the father or mother's NID number.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15"
+      "last_verified": "2026-12-24"
     },
     {
       "id": "previous_passport",
@@ -41,7 +41,7 @@
       "notes_bn": "রি-ইস্যুর সময় মূল আগের পাসপোর্ট দেখাতে হবে।",
       "notes_en": "The official instructions say to present the original previous passport for re-issue.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15"
+      "last_verified": "2026-12-24"
     },
     {
       "id": "gd_report",
@@ -50,7 +50,7 @@
       "notes_bn": "পাসপোর্ট হারালে বা চুরি হলে নিকটস্থ থানায় জিডি করতে এবং রি-ইস্যু আবেদনের সঙ্গে জিডির কপি দিতে বলা হয়েছে।",
       "notes_en": "For a lost or stolen passport, the official instructions say to report it to the nearest police station and provide the GD copy with the re-issue application.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15"
+      "last_verified": "2026-12-24"
     },
     {
       "id": "lost_previous_copy",
@@ -59,7 +59,7 @@
       "notes_bn": "হারানো পাসপোর্টের রি-ইস্যু আবেদনের সঙ্গে আগের পাসপোর্টের ফটোকপি দিতে বলা হয়েছে।",
       "notes_en": "The official instructions say to submit a photocopy of the previous passport with a lost-passport re-issue application.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15"
+      "last_verified": "2026-12-24"
     },
     {
       "id": "child_photo",
@@ -68,7 +68,7 @@
       "notes_bn": "ছয় বছরের কম বয়সী আবেদনকারীর জন্য ৩R সাইজের ল্যাব-প্রিন্ট, ধূসর পটভূমির ছবি জমা দিতে বলা হয়েছে।",
       "notes_en": "The instructions specify a 3R-size lab-printed photo with a grey background for applicants under six.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15"
+      "last_verified": "2026-12-24"
     },
     {
       "id": "technical_certificate",
@@ -77,7 +77,90 @@
       "notes_bn": "ডাক্তার, প্রকৌশলী বা চালকের মতো প্রাসঙ্গিক পেশার কারিগরি সনদ আপলোড বা সংযুক্ত করতে বলা হয়েছে।",
       "notes_en": "The official instructions call for relevant technical certificates (for example, doctor, engineer, or driver) to be uploaded or attached.",
       "source_url": "https://epassport.gov.bd/instructions/instructions",
-      "last_verified": "2026-10-15"
+      "last_verified": "2026-12-24"
+    },
+    {
+      "id": "service_certificate",
+      "label_bn": "GO / NOC / প্রত্যয়নপত্র / অবসরোত্তর ছুটির (PRL) আদেশ / পেনশন বই (প্রযোজ্য ক্ষেত্রে)",
+      "label_en": "GO / NOC / certificate / post-retirement leave (PRL) order / pension book (where applicable)",
+      "notes_bn": "প্রযোজ্য ক্ষেত্রে আপলোড করতে হবে এবং কাগজটি ইস্যুকারী কর্তৃপক্ষের ওয়েবসাইটে আপলোড করা থাকতে হবে।",
+      "notes_en": "Upload it where it applies to you; the document must also be published on the issuing authority's website.",
+      "source_url": "https://epassport.gov.bd/instructions/instructions",
+      "last_verified": "2026-12-24"
+    },
+    {
+      "id": "marital_record",
+      "label_bn": "বিবাহ সনদ/নিকাহনামা অথবা তালাকনামা (প্রযোজ্য ক্ষেত্রে)",
+      "label_en": "Marriage certificate / nikahnama, or divorce papers (where applicable)",
+      "notes_bn": "প্রযোজ্য ক্ষেত্রে বিবাহ সনদ বা নিকাহনামা এবং বিবাহবিচ্ছেদ হলে তালাকনামা দিতে হবে।",
+      "notes_en": "Provide the marriage certificate or nikahnama where applicable, and the divorce papers in the case of a divorce.",
+      "source_url": "https://epassport.gov.bd/instructions/instructions",
+      "last_verified": "2026-12-24"
+    },
+    {
+      "id": "guardianship_order",
+      "label_bn": "দত্তক/অভিভাবকত্বের আদেশ (প্রযোজ্য ক্ষেত্রে)",
+      "label_en": "Adoption / guardianship order (where applicable)",
+      "notes_bn": "দত্তক বা অভিভাবকত্বের ক্ষেত্রে স্বরাষ্ট্র মন্ত্রণালয়ের সুরক্ষা সেবা বিভাগের আদেশ দাখিল করতে হবে।",
+      "notes_en": "For adoption or guardianship, submit the order issued by the Security Services Division, Ministry of Home Affairs.",
+      "source_url": "https://epassport.gov.bd/instructions/instructions",
+      "last_verified": "2026-12-24"
+    }
+  ],
+  "quick_answers": [
+    {
+      "id": "validity",
+      "verified": true,
+      "last_verified": "2026-12-25",
+      "answer_bn": "১৮ বছর বা তার বেশি বয়সীরা ৫ বা ১০ বছর মেয়াদের ই-পাসপোর্ট নিতে পারেন। ১৮ বছরের কম হলে পাসপোর্ট হবে ৫ বছর মেয়াদি ও ৪৮ পৃষ্ঠার।",
+      "answer_en": "If you are 18 or older, you can get an e-Passport valid for 5 or 10 years. Under 18, it is valid for 5 years and has 48 pages.",
+      "sources": [
+        {"label_bn": "ই-পাসপোর্ট: আবেদন নির্দেশনা", "label_en": "e-Passport: application instructions", "url": "https://epassport.gov.bd/instructions/instructions"},
+        {"label_bn": "স্বরাষ্ট্র মন্ত্রণালয়: পাসপোর্ট পরিপত্র", "label_en": "Home Ministry: passport circulars", "url": "https://ssd.gov.bd/pages/static-pages/694032b835ce18e1c0561255"}
+      ]
+    },
+    {
+      "id": "police_verification",
+      "verified": true,
+      "last_verified": "2026-12-25",
+      "answer_bn": "সরকারি তথ্যে পার্থক্য আছে। স্বরাষ্ট্র মন্ত্রণালয়ের ১৮ ফেব্রুয়ারি ২০২৫-এর পরিপত্র অনুযায়ী, নতুন পাসপোর্টে পুলিশ ভেরিফিকেশন লাগে না; অনলাইনে যাচাই করা NID, আর অপ্রাপ্তবয়স্কদের ক্ষেত্রে অনলাইন জন্ম নিবন্ধনের ভিত্তিতে পাসপোর্ট দেওয়া হয়। নাম, পিতা-মাতার নাম, জন্মতারিখ বা জন্মস্থান বদলালেও এই যাচাই করা তথ্যের ভিত্তিতে পাসপোর্ট দেওয়া যাবে। তবে পুলিশের স্পেশাল ব্রাঞ্চের ওয়েবসাইটে এখনো লেখা আছে, এসব তথ্য, লিঙ্গ বা স্থায়ী ঠিকানা বদলালে ভেরিফিকেশন হয়। তথ্য বদলাতে চাইলে আগে পাসপোর্ট অফিসে জেনে নিন।",
+      "answer_en": "Official sources differ. A Home Ministry circular of 18 February 2025 says new passports need no police verification: they are issued on an NID verified online or, for children, an online birth registration certificate. It says a passport with a changed name, parent's name, date of birth or birthplace can also be issued on those verified records. But the police Special Branch website still says those changes, or a new gender or permanent address, go for verification. If you are changing details, ask your passport office first.",
+      "sources": [
+        {"label_bn": "স্বরাষ্ট্র মন্ত্রণালয়: পাসপোর্ট পরিপত্র", "label_en": "Home Ministry: passport circulars", "url": "https://ssd.gov.bd/pages/static-pages/694032b835ce18e1c0561255"},
+        {"label_bn": "স্পেশাল ব্রাঞ্চ: পাসপোর্ট ভেরিফিকেশন FAQ", "label_en": "Special Branch: passport verification FAQ", "url": "https://specialbranch.gov.bd/nodes/view/22"}
+      ]
+    },
+    {
+      "id": "attestation",
+      "verified": true,
+      "last_verified": "2026-12-24",
+      "answer_bn": "না, পাসপোর্ট আবেদনের কাগজপত্র সত্যায়ন করতে হয় না। তবে মূল NID বা জন্ম নিবন্ধন সনদ এবং প্রযোজ্য সনদ বা GO/NOC সঙ্গে আনতে হবে।",
+      "answer_en": "No, papers for a passport application do not need attestation. Do bring the original NID or birth registration certificate, and any certificates or GO/NOC that apply to you.",
+      "sources": [
+        {"label_bn": "ই-পাসপোর্ট: আবেদন নির্দেশনা", "label_en": "e-Passport: application instructions", "url": "https://epassport.gov.bd/instructions/instructions"}
+      ]
+    },
+    {
+      "id": "correction",
+      "verified": true,
+      "last_verified": "2026-12-25",
+      "answer_bn": "পাসপোর্টে নাম, পিতা-মাতার নাম বা জন্মতারিখ ভুল থাকলে রি-ইস্যুর আবেদন করতে হয়। নতুন পাসপোর্টে তথ্য বসবে আপনার NID অনুযায়ী, তাই আগে দেখে নিন NID-তে তথ্য ঠিক আছে কি না। অপ্রাপ্তবয়স্কদের ক্ষেত্রে অনলাইন জন্ম নিবন্ধন সনদ দেখা হয়। লিখিত আবেদনের সঙ্গে পাসপোর্ট অধিদপ্তরের অঙ্গীকারনামা ফরম পূরণ ও স্বাক্ষর করে দিন এবং মূল পাসপোর্ট দেখান।",
+      "answer_en": "To correct your name, a parent's name or your date of birth in a passport, apply for a re-issue. The new passport will follow your NID, so check first that your NID is right. For children, the online birth registration certificate is used. With your written application, hand in the passport department's undertaking form, filled in and signed, and show your original passport.",
+      "sources": [
+        {"label_bn": "পাসপোর্ট অধিদপ্তর: তথ্য সংশোধনের অঙ্গীকারনামা", "label_en": "Passport department: undertaking form for corrections", "url": "https://dip.gov.bd/pages/forms/6922da11933eb65569e0240a"},
+        {"label_bn": "স্বরাষ্ট্র মন্ত্রণালয়: পাসপোর্ট পরিপত্র", "label_en": "Home Ministry: passport circulars", "url": "https://ssd.gov.bd/pages/static-pages/694032b835ce18e1c0561255"},
+        {"label_bn": "ই-পাসপোর্ট: আবেদন নির্দেশনা", "label_en": "e-Passport: application instructions", "url": "https://epassport.gov.bd/instructions/instructions"}
+      ]
+    },
+    {
+      "id": "apply_abroad",
+      "verified": true,
+      "last_verified": "2026-12-25",
+      "answer_bn": "হ্যাঁ, বিদেশ থেকে আবেদন করা যায়। epassport.gov.bd-এ ফরম পূরণ করে আপনার ঠিকানা যে বাংলাদেশ মিশনের আওতায়, সেখানে জমা দিন। নতুন পাসপোর্টের আবেদনে স্থায়ী ঠিকানার ঘরে বাংলাদেশের যোগাযোগের ঠিকানা দিন। বয়স ২০ বছরের বেশি হলেও মিশনে NID-র বদলে ইংরেজি অনলাইন জন্ম নিবন্ধন সনদ গ্রহণ করা হয়। অ্যাপয়েন্টমেন্ট, কাগজপত্র ও ফি দেওয়ার নিয়ম মিশনভেদে আলাদা, তাই আপনার মিশনের ওয়েবসাইট দেখুন। তথ্য সংশোধন করতে চাইলে কী কাগজ লাগবে, আগে মিশনে জেনে নিন।",
+      "answer_en": "Yes, you can apply from abroad. Fill in the form at epassport.gov.bd and submit it to the Bangladesh mission that covers your address. For a new passport, give a contact address in Bangladesh as your permanent address. Even if you are over 20, missions accept an online birth registration certificate in English instead of an NID. Appointments, papers and ways to pay differ between missions, so check your mission's website. If you need to correct any details, ask the mission first which papers it accepts.",
+      "sources": [
+        {"label_bn": "ই-পাসপোর্ট: আবেদন নির্দেশনা", "label_en": "e-Passport: application instructions", "url": "https://epassport.gov.bd/instructions/instructions"}
+      ]
     }
   ],
   "tasks": [
@@ -90,7 +173,9 @@
       ],
       "documents": [
         {"id": "identity_record", "required": true, "conditions": []},
-        {"id": "technical_certificate", "required": false, "conditions": []}
+        {"id": "technical_certificate", "required": false, "conditions": []},
+        {"id": "service_certificate", "required": false, "conditions": []},
+        {"id": "marital_record", "required": false, "conditions": []}
       ],
       "steps_bn": [
         "সরকারি e-Passport পোর্টালে নতুন আবেদন পূরণ করুন।",
@@ -104,8 +189,8 @@
         "Visit the assigned passport office for biometric enrolment.",
         "Check the official portal for current application and collection instructions."
       ],
-      "warnings_bn": ["এই তালিকা সরকারি নির্দেশনার সারাংশ; সম্পূর্ণ নথির তালিকা সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["This checklist summarizes official instructions; check the official portal for the complete document requirements that apply to you."],
+      "warnings_bn": ["এই তালিকা সরকারি নির্দেশনার সারাংশ; সম্পূর্ণ নথির তালিকা সরকারি পোর্টালে যাচাই করুন।", "আবেদনের কাগজপত্র সত্যায়ন করতে হয় না এবং আবেদন ফরমে ছবি লাগে না। মূল NID/BRC এবং প্রযোজ্য সনদ, GO/NOC সঙ্গে আনুন।"],
+      "warnings_en": ["This checklist summarizes official instructions; check the official portal for the complete document requirements that apply to you.", "Papers do not need attestation and no photo goes on the application form. Bring the original NID/BRC and any applicable certificates or GO/NOC."],
       "official_links": [
         {"label_bn": "সরকারি আবেদন পোর্টাল", "label_en": "Official application portal", "url": "https://www.epassport.gov.bd/"}
       ]
@@ -121,7 +206,8 @@
       "documents": [
         {"id": "identity_record", "required": true, "conditions": []},
         {"id": "parent_nid", "required": true, "conditions": [{"field": "has_own_nid", "operator": "eq", "value": false}]},
-        {"id": "child_photo", "required": true, "conditions": [{"field": "age", "operator": "lt", "value": 6}]}
+        {"id": "child_photo", "required": true, "conditions": [{"field": "age", "operator": "lt", "value": 6}]},
+        {"id": "guardianship_order", "required": false, "conditions": []}
       ],
       "steps_bn": [
         "সরকারি e-Passport পোর্টালে শিশুর নতুন আবেদন পূরণ করুন।",
@@ -135,8 +221,8 @@
         "Visit the assigned passport office for biometric enrolment.",
         "Applicants under 18 receive a 5-year, 48-page passport."
       ],
-      "warnings_bn": ["১৮ বছরের কম বয়সীদের জন্য নির্ধারিত মেয়াদ ও পৃষ্ঠাসংখ্যা প্রযোজ্য; সম্পূর্ণ নথির তালিকা সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["For applicants under 18, the fixed validity and page count apply; check the official portal for the complete document list."],
+      "warnings_bn": ["১৮ বছরের কম বয়সীদের জন্য নির্ধারিত মেয়াদ ও পৃষ্ঠাসংখ্যা প্রযোজ্য; সম্পূর্ণ নথির তালিকা সরকারি পোর্টালে যাচাই করুন।", "আবেদনের কাগজপত্র সত্যায়ন করতে হয় না এবং আবেদন ফরমে ছবি লাগে না; ছয় বছরের কম শিশুর ৩R ছবি আলাদাভাবে জমা দিতে হয়।"],
+      "warnings_en": ["For applicants under 18, the fixed validity and page count apply; check the official portal for the complete document list.", "Papers do not need attestation and no photo goes on the application form; the 3R photo for a child under six is submitted separately."],
       "official_links": [
         {"label_bn": "সরকারি আবেদন পোর্টাল", "label_en": "Official application portal", "url": "https://www.epassport.gov.bd/"}
       ]
@@ -149,7 +235,9 @@
       "documents": [
         {"id": "identity_record", "required": true, "conditions": []},
         {"id": "previous_passport", "required": true, "conditions": []},
-        {"id": "technical_certificate", "required": false, "conditions": []}
+        {"id": "technical_certificate", "required": false, "conditions": []},
+        {"id": "service_certificate", "required": false, "conditions": []},
+        {"id": "marital_record", "required": false, "conditions": []}
       ],
       "steps_bn": [
         "সরকারি e-Passport পোর্টালে রি-ইস্যু আবেদন পূরণ করুন।",
@@ -161,8 +249,8 @@
         "Pay the official fee through a listed payment channel (see the Fee section for amounts).",
         "Visit the assigned passport office for biometric enrolment."
       ],
-      "warnings_bn": ["সরকারি নির্দেশনা অনুযায়ী মূল আগের পাসপোর্ট দেখাতে হবে; সম্পূর্ণ তালিকা সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["The official instructions require the original previous passport to be presented; check the portal for the complete list."],
+      "warnings_bn": ["সরকারি নির্দেশনা অনুযায়ী মূল আগের পাসপোর্ট দেখাতে হবে; সম্পূর্ণ তালিকা সরকারি পোর্টালে যাচাই করুন।", "আবেদনের কাগজপত্র সত্যায়ন করতে হয় না এবং আবেদন ফরমে ছবি লাগে না। মূল NID/BRC এবং প্রযোজ্য সনদ, GO/NOC সঙ্গে আনুন।"],
+      "warnings_en": ["The official instructions require the original previous passport to be presented; check the portal for the complete list.", "Papers do not need attestation and no photo goes on the application form. Bring the original NID/BRC and any applicable certificates or GO/NOC."],
       "official_links": [
         {"label_bn": "সরকারি আবেদন পোর্টাল", "label_en": "Official application portal", "url": "https://www.epassport.gov.bd/"}
       ]
@@ -175,7 +263,9 @@
       "documents": [
         {"id": "identity_record", "required": true, "conditions": []},
         {"id": "lost_previous_copy", "required": true, "conditions": []},
-        {"id": "gd_report", "required": true, "conditions": []}
+        {"id": "gd_report", "required": true, "conditions": []},
+        {"id": "service_certificate", "required": false, "conditions": []},
+        {"id": "marital_record", "required": false, "conditions": []}
       ],
       "steps_bn": [
         "পাসপোর্ট হারানো বা চুরি হলে নিকটস্থ থানায় সাধারণ ডায়েরি (জিডি) করুন।",
@@ -189,8 +279,8 @@
         "Pay the official fee through a listed payment channel (see the Fee section for amounts).",
         "Visit the assigned passport office for biometric enrolment."
       ],
-      "warnings_bn": ["সরকারি নির্দেশনা অনুযায়ী জিডি কপি ও আগের পাসপোর্টের ফটোকপি প্রয়োজন; বিস্তারিত সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["The official instructions require the GD copy and a photocopy of the previous passport; verify details on the official portal."],
+      "warnings_bn": ["সরকারি নির্দেশনা অনুযায়ী জিডি কপি ও আগের পাসপোর্টের ফটোকপি প্রয়োজন; বিস্তারিত সরকারি পোর্টালে যাচাই করুন।", "আবেদনের কাগজপত্র সত্যায়ন করতে হয় না এবং আবেদন ফরমে ছবি লাগে না। মূল NID/BRC এবং প্রযোজ্য সনদ, GO/NOC সঙ্গে আনুন।"],
+      "warnings_en": ["The official instructions require the GD copy and a photocopy of the previous passport; verify details on the official portal.", "Papers do not need attestation and no photo goes on the application form. Bring the original NID/BRC and any applicable certificates or GO/NOC."],
       "official_links": [
         {"label_bn": "সরকারি আবেদন পোর্টাল", "label_en": "Official application portal", "url": "https://www.epassport.gov.bd/"}
       ]

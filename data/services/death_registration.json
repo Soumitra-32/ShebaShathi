@@ -6,23 +6,53 @@
   "authority_en": "Office of the Registrar General, Birth and Death Registration",
   "summary_bn": "নতুন মৃত্যু নিবন্ধন, তথ্য সংশোধন, সনদ পুনঃমুদ্রণ এবং তথ্য যাচাইয়ের প্রস্তুতি। আবেদন BDRIS-এ সম্পন্ন করুন এবং চূড়ান্ত নথি নিবন্ধক অফিসে যাচাই করুন।",
   "summary_en": "Prepare for new death registration, correction, certificate reprint, and record verification. Apply on BDRIS and confirm final documents with the registrar office.",
-  "source_url": "https://bdris.gov.bd/dr/application",
-  "last_verified": "2026-10-17",
+  "source_url": "https://bdris.gov.bd/",
+  "last_verified": "2026-12-24",
   "fallback_bn": "এই সুনির্দিষ্ট তথ্যটি যাচাই করা সরকারি উৎসে পাওয়া যায়নি। অনুগ্রহ করে bdris.gov.bd দেখুন অথবা স্থানীয় নিবন্ধক অফিসে যোগাযোগ করুন।",
   "fallback_en": "The available official sources do not specify this. Please check bdris.gov.bd or contact your local registrar office.",
   "official_links": [
-    {"label_bn": "নতুন মৃত্যু নিবন্ধন আবেদন", "label_en": "New death registration application", "url": "https://bdris.gov.bd/dr/application"},
+    {"label_bn": "BDRIS হোম পেজ (মেনু: মৃত্যু নিবন্ধন → নতুন মৃত্যু নিবন্ধন আবেদন)", "label_en": "BDRIS home page (menu: Death Registration → New DR Application)", "url": "https://bdris.gov.bd/"},
     {"label_bn": "মৃত্যু তথ্য অনুসন্ধান (everify)", "label_en": "Death record verification (everify)", "url": "https://everify.bdris.gov.bd/UDRNVerification"},
-    {"label_bn": "জন্ম ও মৃত্যু নিবন্ধন বিধিমালা, ২০১৮", "label_en": "Birth and Death Registration Rules, 2018", "url": "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"}
+    {"label_bn": "জন্ম ও মৃত্যু নিবন্ধন বিধিমালা, ২০১৮", "label_en": "Birth and Death Registration Rules, 2018", "url": "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"},
+    {"label_bn": "BDRIS সেবার সময়সূচির বিজ্ঞপ্তি", "label_en": "Notice on BDRIS service hours", "url": "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88"}
+  ],
+  "quick_answers": [
+    {
+      "id": "who_can_apply",
+      "verified": false,
+      "answer_bn": "যাচাই প্রয়োজন: আগে প্রকাশিত তথ্য অনুযায়ী মৃত ব্যক্তির পিতা, মাতা, স্বামী/স্ত্রী, সন্তান, দাদা-দাদি বা নানা-নানি আবেদন করতে পারেন; অন্য কেউ আবেদন করলে অভিভাবক ক্ষমতাপ্রাপ্তির আদেশনামা বা প্রত্যয়ন লাগে। ওই সরকারি পাতাটি এখন আর খোলে না। আবেদনের আগে bdris.gov.bd বা সংশ্লিষ্ট নিবন্ধক অফিসে নিশ্চিত করুন।",
+      "answer_en": "Manual verification required: earlier information said a parent, spouse, child or grandparent of the deceased can apply, and anyone else must attach a court order or certification of guardianship authority. That official page no longer opens. Confirm at bdris.gov.bd or with the registrar office before applying.",
+      "sources": [
+        {
+          "label_bn": "BDRIS হোম পেজ",
+          "label_en": "BDRIS home page",
+          "url": "https://bdris.gov.bd/"
+        }
+      ]
+    },
+    {
+      "id": "english_certificate",
+      "verified": true,
+      "last_verified": "2026-11-05",
+      "answer_bn": "রেজিস্ট্রার জেনারেলের কার্যালয়ের প্রকাশিত ফি অনুযায়ী বাংলা ও ইংরেজি উভয় ভাষার মূল মৃত্যু সনদ বিনা ফিতে দেওয়া হয়। আগের সনদে শুধু বাংলা থাকলে ইংরেজি যোগ করার নিয়ম এই নির্দেশিকার যাচাই করা তথ্যে নেই; সংশ্লিষ্ট নিবন্ধক অফিসে জেনে নিন।",
+      "answer_en": "According to the fees published by the Office of the Registrar General, the original death certificate is issued in both Bangla and English free of charge. This guide has no verified information on adding English to an older Bangla-only certificate; ask the registrar office.",
+      "sources": [
+        {
+          "label_bn": "রেজিস্ট্রার জেনারেলের কার্যালয়: ফি",
+          "label_en": "Office of the Registrar General: fees",
+          "url": "https://orgbdr.gov.bd/pages/static-pages/69cf48059d736d71f1a34c8c"
+        }
+      ]
+    }
   ],
   "documents": [
     {
       "id": "death_proof",
-      "label_bn": "মৃত্যুর প্রমাণ (হাসপাতাল/চিকিৎসকের মৃত্যু সনদ, স্বাস্থ্যকর্মীর প্রত্যয়ন, ময়নাতদন্ত প্রতিবেদন, দাফন/সৎকারের রসিদ, ইউপি/পৌর/সিটি কর্পোরেশন/ক্যান্টনমেন্ট প্রত্যয়ন, বা ধর্মীয় নেতার প্রত্যয়ন)",
-      "label_en": "Proof of death (hospital/physician death certificate, health-worker certification, autopsy report, burial/funeral receipt, union/municipality/city corporation/cantonment certification, or religious leader certification)",
-      "notes_bn": "বিধিমালা অনুযায়ী যেকোনো একটি প্রমাণক গ্রহণযোগ্য। হাসপাতালের মৃত্যু সনদ ও করবস্থান/সৎকারের রসিদ না থাকলে কাউন্সিলর থেকে মৃত্যুর প্রত্যয়ন নিয়ে জমা দিতে হবে।",
-      "notes_en": "Any one of these is accepted under the Rules. If the hospital death certificate and burial receipt are unavailable, obtain a death certification from the councillor and submit it.",
-      "source_url": "https://bdris.dscc.gov.bd/dr/application.html",
+      "label_bn": "মৃত্যুর প্রমাণ (হাসপাতাল/চিকিৎসকের মৃত্যু সনদ, স্বাস্থ্যকর্মীর প্রত্যয়ন, ময়নাতদন্ত প্রতিবেদন, দাফন/সৎকারের রসিদ, ইউপি/পৌর/সিটি কর্পোরেশন/ক্যান্টনমেন্ট প্রত্যয়ন, বা ধর্মীয় নেতার প্রত্যয়ন) — যাচাই প্রয়োজন",
+      "label_en": "Proof of death (hospital/physician death certificate, health-worker certification, autopsy report, burial/funeral receipt, union/municipality/city corporation/cantonment certification, or religious leader certification) — manual verification required",
+      "notes_bn": "যেকোনো একটি প্রমাণক গ্রহণযোগ্য। হাসপাতালের মৃত্যু সনদ ও করবস্থান/সৎকারের রসিদ না থাকলে কাউন্সিলর থেকে মৃত্যুর প্রত্যয়ন নিয়ে জমা দিতে হবে। যাচাই প্রয়োজন: এই তথ্যের আগের সরকারি পাতাটি আর খোলে না। আবেদনের আগে bdris.gov.bd বা সংশ্লিষ্ট নিবন্ধক অফিসে নিশ্চিত করুন।",
+      "notes_en": "Any one of these is accepted. If the hospital death certificate and burial receipt are unavailable, obtain a death certification from the councillor and submit it. Manual verification required: the official page this came from no longer opens. Confirm at bdris.gov.bd or with the registrar office before applying.",
+      "source_url": "https://bdris.gov.bd/",
       "last_verified": "2026-10-17"
     },
     {
@@ -31,7 +61,7 @@
       "label_en": "Deceased's identification / birth registration information",
       "notes_bn": "মৃত্যু নিবন্ধনের আবেদনে মৃত ব্যক্তির জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ দিয়ে অনলাইনে অনুসন্ধান করতে হয়।",
       "notes_en": "The online application looks up the deceased's record using their birth registration number and date of birth.",
-      "source_url": "https://bdris.gov.bd/dr/application",
+      "source_url": "https://bdris.gov.bd/",
       "last_verified": "2026-10-17"
     },
     {
@@ -40,16 +70,16 @@
       "label_en": "Applicant/informant identity (birth registration number or NID)",
       "notes_bn": "আবেদনকারী ও তথ্য প্রদানকারীর জন্ম নিবন্ধন নম্বর বা NID তথ্য ফরমে দিতে হয়। এই সহায়ক টুলে কোনো পরিচয় নম্বর দেওয়ার প্রয়োজন নেই বা তা সংরক্ষণ করা হয় না।",
       "notes_en": "The form asks for the applicant's and informant's birth registration number or NID. This helper never asks you to enter or stores any identity number.",
-      "source_url": "https://bdris.gov.bd/application/print",
+      "source_url": "https://bdris.gov.bd/",
       "last_verified": "2026-10-17"
     },
     {
       "id": "guardian_proof",
-      "label_bn": "অভিভাবক/ক্ষমতাপ্রাপ্তির প্রমাণ (প্রযোজ্য ক্ষেত্রে)",
-      "label_en": "Guardian/power-of-attorney proof (where applicable)",
-      "notes_bn": "পিতা, মাতা, স্বামী/স্ত্রী, সন্তান, দাদা-দাদি বা নানা-নানি ছাড়া অন্য কেউ আবেদন করলে অভিভাবক ক্ষমতাপ্রাপ্তির আদেশনামা/প্রত্যয়ন সংযুক্ত করতে হবে।",
-      "notes_en": "If someone other than a parent, spouse, child, or grandparent applies, they must attach a court order or certification of guardianship authority.",
-      "source_url": "https://bdris.dscc.gov.bd/dr/application.html",
+      "label_bn": "অভিভাবক/ক্ষমতাপ্রাপ্তির প্রমাণ (প্রযোজ্য ক্ষেত্রে) — যাচাই প্রয়োজন",
+      "label_en": "Guardian/power-of-attorney proof (where applicable) — manual verification required",
+      "notes_bn": "পিতা, মাতা, স্বামী/স্ত্রী, সন্তান, দাদা-দাদি বা নানা-নানি ছাড়া অন্য কেউ আবেদন করলে অভিভাবক ক্ষমতাপ্রাপ্তির আদেশনামা/প্রত্যয়ন সংযুক্ত করতে হবে। যাচাই প্রয়োজন: এই তথ্যের আগের সরকারি পাতাটি আর খোলে না। আবেদনের আগে bdris.gov.bd বা সংশ্লিষ্ট নিবন্ধক অফিসে নিশ্চিত করুন।",
+      "notes_en": "If someone other than a parent, spouse, child, or grandparent applies, they must attach a court order or certification of guardianship authority. Manual verification required: the official page this came from no longer opens. Confirm at bdris.gov.bd or with the registrar office before applying.",
+      "source_url": "https://bdris.gov.bd/",
       "last_verified": "2026-10-17"
     }
   ],
@@ -68,21 +98,21 @@
         {"id": "guardian_proof", "required": true, "conditions": [{"field": "related_to_deceased", "operator": "eq", "value": false}]}
       ],
       "steps_bn": [
-        "bdris.gov.bd/dr/application-এ মৃত ব্যক্তির জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ দিয়ে অনুসন্ধান করুন।",
+        "bdris.gov.bd খুলে “মৃত্যু নিবন্ধন” মেনু থেকে “নতুন মৃত্যু নিবন্ধন আবেদন” বেছে নিয়ে মৃত ব্যক্তির জন্ম নিবন্ধন নম্বর ও জন্ম তারিখ দিয়ে অনুসন্ধান করুন।",
         "নিবন্ধক কার্যালয়, মৃত্যুর তথ্য, ঠিকানা এবং আবেদনকারীর তথ্য পূরণ করুন।",
         "মৃত্যুর প্রমাণক আপলোড করে মোবাইল OTP যাচাই করে আবেদন সাবমিট করুন।",
         "আবেদনপত্র প্রিন্ট করে প্রয়োজনীয় কাগজপত্রসহ সংশ্লিষ্ট নিবন্ধকের নিকট জমা দিন।"
       ],
       "steps_en": [
-        "Look up the deceased at bdris.gov.bd/dr/application using their birth registration number and date of birth.",
+        "Open bdris.gov.bd, choose \"New DR Application\" from the \"Death Registration\" menu, and look up the deceased using their birth registration number and date of birth.",
         "Fill in the registrar office, death details, addresses, and applicant information.",
         "Upload the proof of death, verify with the mobile OTP, and submit.",
         "Print the application and submit it with the documents to the concerned registrar."
       ],
-      "warnings_bn": ["৪৫ দিনের মধ্যে নিবন্ধনের জন্য কোনো ফি প্রযোজ্য নয়; বিলম্বিত নিবন্ধনের ফি ও শর্ত সরকারি পোর্টালে যাচাই করুন।", "মৃত ব্যক্তির অন্য কোথাও মৃত্যু নিবন্ধিত না থাকার ঘোষণা দিতে হয়।"],
-      "warnings_en": ["No fee applies for registration within 45 days; verify late-registration fees and conditions on the official portal.", "You must declare that the death is not registered elsewhere."],
+      "warnings_bn": ["৪৫ দিনের মধ্যে নিবন্ধনের জন্য কোনো ফি প্রযোজ্য নয়; বিলম্বিত নিবন্ধনের ফি ও শর্ত সরকারি পোর্টালে যাচাই করুন।", "মৃত ব্যক্তির অন্য কোথাও মৃত্যু নিবন্ধিত না থাকার ঘোষণা দিতে হয়।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["No fee applies for registration within 45 days; verify late-registration fees and conditions on the official portal.", "You must declare that the death is not registered elsewhere.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "নতুন মৃত্যু নিবন্ধন আবেদন", "label_en": "New death registration application", "url": "https://bdris.gov.bd/dr/application"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: মৃত্যু নিবন্ধন → নতুন মৃত্যু নিবন্ধন আবেদন)", "label_en": "BDRIS home page (menu: Death Registration → New DR Application)", "url": "https://bdris.gov.bd/"}
       ]
     },
     {
@@ -102,19 +132,20 @@
         {"id": "death_proof", "required": true, "conditions": []}
       ],
       "steps_bn": [
-        "bdris.gov.bd/dr/correction-এ মৃত্যু তথ্য সংশোধনের আবেদন পূরণ করুন।",
+        "bdris.gov.bd খুলে “মৃত্যু নিবন্ধন” মেনু থেকে “মৃত্যু নিবন্ধন তথ্য সংশোধন আবেদন” বেছে নিয়ে আবেদন পূরণ করুন।",
         "শুধু যে তথ্য পরিবর্তন করতে চান সেটি পূরণ করে সংশোধনের কারণ নির্বাচন করুন।",
-        "প্রয়োজনীয় প্রমাণক ও ফি রশিদ নিয়ে সংশ্লিষ্ট নিবন্ধক অফিসে আবেদন জমা দিন।"
+        "যে অফিসে মৃত্যু নিবন্ধন হয়েছিল, প্রয়োজনীয় প্রমাণক ও ফি রশিদসহ আবেদন সেই অফিসেই জমা দিন; অন্য অফিস থেকে সংশোধন করা যায় না। অফিসটি দূরে হলে অনলাইনে আবেদনের জন্য স্থানীয় নিবন্ধন অফিসের সহায়তা নিতে পারেন (রেজিস্ট্রার জেনারেলের FAQ)।"
       ],
       "steps_en": [
-        "Fill in the death-information correction application at bdris.gov.bd/dr/correction.",
+        "Open bdris.gov.bd, choose \"DR Information Correction Application\" from the \"Death Registration\" menu, and fill in the application.",
         "Fill in only the field you are changing and select the reason.",
-        "Submit the application with the supporting evidence and fee receipt to the concerned registrar office."
+        "Submit the application with the supporting evidence and fee receipt to the office where the death was registered; no other office can make the correction. If that office is far away, your local registration office can help you apply online (Registrar General's FAQ)."
       ],
-      "warnings_bn": ["প্রমাণক ছাড়া সংশোধন গ্রহণযোগ্য হয় না; সঠিক প্রমাণক সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["Corrections are not accepted without evidence; verify the right evidence on the official portal."],
+      "warnings_bn": ["প্রমাণক ছাড়া সংশোধন গ্রহণযোগ্য হয় না; সঠিক প্রমাণক সরকারি পোর্টালে যাচাই করুন।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["Corrections are not accepted without evidence; verify the right evidence on the official portal.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "মৃত্যু তথ্য সংশোধন", "label_en": "Death correction", "url": "https://bdris.gov.bd/dr/correction"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: মৃত্যু নিবন্ধন → মৃত্যু নিবন্ধন তথ্য সংশোধন আবেদন)", "label_en": "BDRIS home page (menu: Death Registration → DR Information Correction Application)", "url": "https://bdris.gov.bd/"},
+        {"label_bn": "রেজিস্ট্রার জেনারেলের FAQ (কোন অফিসে সংশোধন হয়)", "label_en": "Registrar General's FAQ (which office makes corrections)", "url": "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"}
       ]
     },
     {
@@ -124,19 +155,20 @@
       "questions": [],
       "documents": [],
       "steps_bn": [
-        "bdris.gov.bd/dr/reprint/add-এ মৃত্যু নিবন্ধন সনদ পুনঃমুদ্রণের আবেদন করুন।",
+        "bdris.gov.bd খুলে “মৃত্যু নিবন্ধন” মেনু থেকে “মৃত্যু নিবন্ধন সনদ পুনঃ মুদ্রন” বেছে নিয়ে আবেদন করুন। যে অফিসে মৃত্যু নিবন্ধন হয়েছিল, পুনঃমুদ্রণ সেই অফিস থেকেই করতে হয়; অন্য অফিস থেকে করা যায় না (রেজিস্ট্রার জেনারেলের FAQ)।",
         "নির্ধারিত ফি পরিশোধ করুন (প্রযোজ্য হলে)।",
         "অনলাইন থেকে অনুমোদিত সনদের কপি ডাউনলোড করুন।"
       ],
       "steps_en": [
-        "Apply for a death certificate reprint at bdris.gov.bd/dr/reprint/add.",
+        "Open bdris.gov.bd and choose \"DR Certificate Reprint\" from the \"Death Registration\" menu to apply. The reprint must come from the office where the death was registered; no other office can do it (Registrar General's FAQ).",
         "Pay the designated fee where applicable.",
         "Download the approved certificate copy online."
       ],
-      "warnings_bn": ["পুনঃমুদ্রণের ফি ও শর্ত পরিবর্তিত হতে পারে; সরকারি পোর্টালে যাচাই করুন।"],
-      "warnings_en": ["Reprint fees and conditions may change; verify on the official portal."],
+      "warnings_bn": ["পুনঃমুদ্রণের ফি ও শর্ত পরিবর্তিত হতে পারে; সরকারি পোর্টালে যাচাই করুন।", "BDRIS-এর সেবা শনিবার থেকে বৃহস্পতিবার সকাল ৯টা–রাত ৯টা (বাংলাদেশ সময়) চালু থাকে; শুক্রবার বন্ধ (রেজিস্ট্রার জেনারেলের ২২ ডিসেম্বর ২০২৬-এর বিজ্ঞপ্তি)।"],
+      "warnings_en": ["Reprint fees and conditions may change; verify on the official portal.", "BDRIS services run Saturday to Thursday, 9:00 am to 9:00 pm Bangladesh time, and are closed on Friday (Registrar General's notice of 22 December 2026)."],
       "official_links": [
-        {"label_bn": "সনদ পুনঃমুদ্রণ", "label_en": "Certificate reprint", "url": "https://bdris.gov.bd/dr/reprint/add"}
+        {"label_bn": "BDRIS হোম পেজ (মেনু: মৃত্যু নিবন্ধন → মৃত্যু নিবন্ধন সনদ পুনঃ মুদ্রন)", "label_en": "BDRIS home page (menu: Death Registration → DR Certificate Reprint)", "url": "https://bdris.gov.bd/"},
+        {"label_bn": "রেজিস্ট্রার জেনারেলের FAQ (কোন অফিসে পুনঃমুদ্রণ হয়)", "label_en": "Registrar General's FAQ (which office reprints certificates)", "url": "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"}
       ]
     },
     {

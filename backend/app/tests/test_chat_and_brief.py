@@ -199,7 +199,8 @@ def test_chat_carries_service_scope_into_follow_up(monkeypatch):
 
     monkeypatch.setattr(chat, "_generate", fake_generate)
     response = client.post("/api/copilot/chat", json={
-        "question": "And how long does delivery take?",
+        # No fixed answer exists for this, so it reaches the model.
+        "question": "And can someone else collect it?",
         "history": [
             {"role": "user", "content": "I need a passport."},
             {"role": "assistant", "content": "Which delivery speed do you need?"},

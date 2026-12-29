@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   calculateFee,
@@ -193,5 +195,39 @@ describe("compareWithClaimed", () => {
 
   it("reports a lower claim", () => {
     expect(compareWithClaimed(5750, 5000).status).toBe("lower");
+  });
+});
+
+describe("the published catalog", () => {
+  const catalog = JSON.parse(
+    readFileSync(join(__dirname, "../../data/fee_schedules.json"), "utf8")
+  ) as { services: FeeService[] };
+  const available = catalog.services.filter((item) => item.available);
+
+  it.each(available.map((item) => [item.service_id, item] as const))(
+    "%s opens on a published fee",
+    (_id, item) => {
+      expect(calculateFee(item, resolveSelection(item, {})).ok).toBe(true);
+    }
+  );
+
+  it.each(available.map((item) => [item.service_id, item] as const))(
+    "%s has a fee after any single change from the start",
+    (_id, item) => {
+      const start = resolveSelection(item, {});
+      for (const parameter of item.parameters) {
+        for (const option of parameter.options ?? []) {
+          const next = resolveSelection(item, { ...start, [parameter.id]: option.value });
+          expect(calculateFee(item, next).ok, `${parameter.id}=${option.value}`).toBe(true);
+        }
+      }
+    }
+  );
+
+  it("replaces an NID option that the new request type does not offer", () => {
+    const nid = available.find((item) => item.service_id === "nid") as FeeService;
+    const next = resolveSelection(nid, { request_type: "both_correction", occasion: "later" });
+    expect(next.occasion).toBe("first");
+    expect(calculateFee(nid, next).total).toBe(345);
   });
 });

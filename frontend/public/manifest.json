@@ -4,7 +4,7 @@
   "description": "Bangladesh citizen-services helper with local-first privacy tools.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f8f6",
-  "theme_color": "#176b4b",
+  "background_color": "#f6f9f8",
+  "theme_color": "#0a3b31",
   "lang": "bn"
 }

@@ -83,7 +83,7 @@ describe("findMissingDetails", () => {
 describe("buildDraft", () => {
   it("uses only the facts the user supplied", () => {
     const draft = buildDraft(baseForm, { language: "bn" });
-    expect(draft.body).toContain("2026-10-02");
+    expect(draft.body).toContain("২ অক্টোবর ২০২৬");
     expect(draft.body).toContain("ঢাকা আঞ্চলিক পাসপোর্ট অফিস");
     expect(draft.body).toContain(baseForm.description);
     expect(draft.body).not.toMatch(/\d{1,2} টাকা/);
@@ -122,7 +122,7 @@ describe("buildDraft", () => {
 
   it("does not repeat the incident date twice", () => {
     const draft = buildDraft(baseForm, { language: "bn" });
-    expect(draft.body.split("2026-10-02").length - 1).toBe(1);
+    expect(draft.body.split("২ অক্টোবর ২০২৬").length - 1).toBe(1);
   });
 
   it("leaves the applicant name and phone blank", () => {
@@ -152,5 +152,54 @@ describe("buildDraft", () => {
     expect(withText.body).toContain("পরিশোধের রশিদ");
     const withoutText = buildDraft(baseForm, { language: "bn", attachments: [{ name: "receipt.png", text: "  " }] });
     expect(withoutText.body).not.toContain("পরিশোধের রশিদ");
+  });
+});
+
+describe("letter wording", () => {
+  const body = (form: Partial<ComplaintForm>, language: "bn" | "en") =>
+    buildDraft({ ...baseForm, ...form }, { language }).body;
+
+  it("keeps the blank lines between the parts of a letter", () => {
+    for (const language of ["bn", "en"] as const) {
+      const text = body({}, language);
+      expect(text).toMatch(/\n\n/);
+      expect(text).not.toMatch(/\n{3,}/);
+    }
+  });
+
+  it.each([
+    ["500", "৫০০", "500 taka", "৫০০ টাকা"],
+    ["500 taka", "৫০০ টাকা", "500 taka", "৫০০ টাকা"],
+  ])("writes the unit once for %s", (en, bn, expectedEn, expectedBn) => {
+    expect(body({ category: "bribe_demand", details: { amount_demanded: en } }, "en")).toContain(`: ${expectedEn}\n`);
+    const bangla = body({ category: "bribe_demand", details: { amount_demanded: bn } }, "bn");
+    expect(bangla).toContain(`: ${expectedBn}\n`);
+    expect(bangla).not.toContain("টাকা টাকা");
+  });
+
+  it("does not turn 'not known' into an amount", () => {
+    expect(body({ category: "bribe_demand", details: { amount_demanded: "not known" } }, "en")).toContain("I do not know the exact amount");
+    expect(body({ category: "bribe_demand", details: { amount_demanded: "জানা নেই" } }, "bn")).toContain("তা আমার জানা নেই");
+  });
+
+  it("offers fixed answers where the letter depends on them", () => {
+    const optioned = (category: ComplaintForm["category"]) =>
+      findMissingDetails({ ...baseForm, category }).filter((item) => item.options).map((item) => item.id);
+    expect(optioned("bribe_demand")).toEqual(["payment_status"]);
+    expect(optioned("delay")).toEqual(["reference_available"]);
+  });
+
+  it("does not ask for a reference that the form already has", () => {
+    const form = { ...baseForm, officialRef: "REF-1", details: { application_date: "2026-09-01", reference_available: "no" } };
+    expect(findMissingDetails({ ...form, details: {} }).map((item) => item.id)).toEqual(["application_date"]);
+    expect(buildDraft(form, { language: "en" }).body).not.toContain("do not have a reference");
+  });
+
+  it("does not ask an answered question again after a short description", () => {
+    const ids = findMissingDetails({
+      ...baseForm, description: "দেরি", details: { service_requested: "নবায়ন", expected_outcome: "দ্রুত সেবা" },
+    }).map((item) => item.id);
+    expect(ids).not.toContain("service_requested");
+    expect(ids).not.toContain("expected_outcome");
   });
 });

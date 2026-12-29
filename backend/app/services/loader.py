@@ -77,6 +77,10 @@ def _validate_question(service_id: str, question: Any, path: str) -> str:
         _fail(service_id, f"{path}.type must be number, select or boolean")
     _require_text(service_id, question.get("label_bn"), f"{path}.label_bn")
     _require_text(service_id, question.get("label_en"), f"{path}.label_en")
+    if "min_note_bn" in question or "min_note_en" in question:
+        # The reason shown when a number is below the minimum.
+        _require_text(service_id, question.get("min_note_bn"), f"{path}.min_note_bn")
+        _require_text(service_id, question.get("min_note_en"), f"{path}.min_note_en")
     if qtype == "select":
         options = question.get("options")
         if not isinstance(options, list) or not options:
@@ -122,6 +126,32 @@ def _validate_document_catalog(service_id: str, documents: Any) -> dict[str, dic
     return catalog
 
 
+def _validate_quick_answers(service_id: str, entries: Any) -> None:
+    """Direct answers: sourced and dated, or explicitly marked unverified."""
+    if not isinstance(entries, list):
+        _fail(service_id, "quick_answers must be a list")
+    seen: set[str] = set()
+    for index, entry in enumerate(entries):
+        path = f"quick_answers[{index}]"
+        if not isinstance(entry, dict):
+            _fail(service_id, f"{path} must be an object")
+        entry_id = _require_text(service_id, entry.get("id"), f"{path}.id")
+        if entry_id in seen:
+            _fail(service_id, f"duplicate quick answer id '{entry_id}'")
+        seen.add(entry_id)
+        _require_text(service_id, entry.get("answer_bn"), f"{path}.answer_bn")
+        answer_en = _require_text(service_id, entry.get("answer_en"), f"{path}.answer_en")
+        sources = _validate_links(service_id, entry.get("sources"), f"{path}.sources")
+        if not isinstance(entry.get("verified"), bool):
+            _fail(service_id, f"{path}.verified must be a boolean")
+        if entry["verified"]:
+            if not sources:
+                _fail(service_id, f"{path}.sources must not be empty")
+            _require_date(service_id, entry.get("last_verified"), f"{path}.last_verified")
+        elif "manual verification required" not in answer_en.casefold():
+            _fail(service_id, f"{path} is unverified and must say so")
+
+
 def _validate_service(data: Any, expected_service_id: str) -> dict:
     if not isinstance(data, dict):
         _fail(expected_service_id, "service file must be a JSON object")
@@ -137,6 +167,8 @@ def _validate_service(data: Any, expected_service_id: str) -> dict:
     _require_date(service_id, data.get("last_verified"), "last_verified")
     _validate_links(service_id, data.get("official_links", []), "official_links")
     catalog = _validate_document_catalog(service_id, data.get("documents", []))
+
+    _validate_quick_answers(service_id, data.get("quick_answers", []))
 
     tasks = data.get("tasks")
     if not isinstance(tasks, list) or not tasks:

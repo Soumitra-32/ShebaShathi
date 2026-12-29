@@ -3,7 +3,7 @@
  *
  * One translation instance shared across the whole app. The active language
  * is driven by the shared persisted language state (see lib/language.ts); this
- * module only registers the resource bundles and the currency formatter.
+ * module only registers the resource bundles. Amounts are formatted by the pages.
  */
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -24,17 +24,6 @@ i18n
     debug: process.env.NODE_ENV === "development",
     interpolation: {
       escapeValue: false,
-      format: (value, format, lang) => {
-        if (format === "currency") {
-          return new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US", {
-            style: "currency",
-            currency: "BDT",
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-          }).format(value);
-        }
-        return value;
-      },
     },
   });
 

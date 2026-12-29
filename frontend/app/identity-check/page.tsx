@@ -314,24 +314,21 @@ export default function IdentityCheckPage() {
           : "bg-slate-100 text-slate-600";
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-10">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-6">
-          <div>
-            <p className="text-sm font-semibold text-emerald-700">{t.eyebrow}</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{t.title}</h1>
-            <p className="mt-2 max-w-2xl text-slate-600">{t.intro}</p>
-          </div>
+    <main className="page">
+      <div>
+        <header className="page-head">
+          <h1>{t.title}</h1>
+          <p>{t.intro}</p>
         </header>
 
-        <section className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+        <section className="mb-6 rounded-2xl bg-emerald-100 p-5 text-emerald-900">
           <h2 className="font-bold">{t.privacyTitle}</h2>
           <p className="mt-1">{t.privacy1}</p>
           <p className="mt-1">{t.privacy2}</p>
           <p className="mt-1">{t.privacy3}</p>
         </section>
 
-        <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="text-lg font-bold text-slate-900">{t.modeTitle}</h2>
           <div role="radiogroup" aria-label={t.modeTitle} className="mt-3 grid gap-3 sm:grid-cols-2">
             <button
@@ -339,10 +336,10 @@ export default function IdentityCheckPage() {
               role="radio"
               aria-checked={mode === "same"}
               onClick={() => setMode("same")}
-              className={`min-h-11 rounded-xl border p-4 text-left ${
+              className={`min-h-11 rounded-xl border-2 p-4 text-left transition-colors duration-150 ${
                 mode === "same"
-                  ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200"
-                  : "border-slate-300 bg-white hover:border-slate-400"
+                  ? "border-emerald-700 bg-emerald-50"
+                  : "border-slate-200 bg-white hover:border-emerald-300"
               }`}
             >
               <span className="block font-bold text-slate-900">{t.modeSame}</span>
@@ -353,10 +350,10 @@ export default function IdentityCheckPage() {
               role="radio"
               aria-checked={mode === "different"}
               onClick={() => setMode("different")}
-              className={`min-h-11 rounded-xl border p-4 text-left ${
+              className={`min-h-11 rounded-xl border-2 p-4 text-left transition-colors duration-150 ${
                 mode === "different"
-                  ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200"
-                  : "border-slate-300 bg-white hover:border-slate-400"
+                  ? "border-emerald-700 bg-emerald-50"
+                  : "border-slate-200 bg-white hover:border-emerald-300"
               }`}
             >
               <span className="block font-bold text-slate-900">{t.modeDifferent}</span>
@@ -365,7 +362,7 @@ export default function IdentityCheckPage() {
           </div>
         </section>
 
-        <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="text-lg font-bold text-slate-900">{t.addFile}</h2>
           <p className="mt-1 text-sm text-slate-600">{t.fileHint}</p>
           <div className="mt-3">
@@ -376,7 +373,7 @@ export default function IdentityCheckPage() {
               accept="image/png,image/jpeg,application/pdf"
               multiple
               onChange={(event) => void addFiles(event.target.files)}
-              className="block w-full max-w-sm text-sm"
+              className="block text-sm"
             />
           </div>
           {rejections.length > 0 && (
@@ -486,7 +483,7 @@ export default function IdentityCheckPage() {
             {documents.some((doc) => doc.status === "ready") && (
               <p className="mb-3 text-xs text-slate-500">{t.valueNote}</p>
             )}
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
               <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                 <caption className="sr-only">{t.title}</caption>
                 <thead>
@@ -564,10 +561,10 @@ export default function IdentityCheckPage() {
           <p className="mt-1">{t.boundary}</p>
           <p className="mt-3">{t.correction}</p>
           <div className="mt-2 flex flex-wrap gap-3">
-            <Link className="text-indigo-800 underline" href="/services/birth_registration">
+            <Link className="text-emerald-800 hover:text-emerald-950 font-medium underline" href="/services/birth_registration">
               {t.birthGuide}
             </Link>
-            <Link className="text-indigo-800 underline" href="/services/nid">
+            <Link className="text-emerald-800 hover:text-emerald-950 font-medium underline" href="/services/nid">
               {t.nidGuide}
             </Link>
           </div>

@@ -148,7 +148,8 @@ async function setQuestion(session, question, value) {
     await evaluate(
       session,
       `(() => {
-        const input = document.querySelector('#q-' + ${field});
+        // Yes/No is a radio pair named after the field; "Yes" comes first.
+        const input = document.querySelector('input[type="radio"][name="q-' + ${field} + '"]');
         if (!input) throw new Error('missing boolean field ' + ${field});
         if (!input.checked) input.click();
         return input.checked;
@@ -156,7 +157,7 @@ async function setQuestion(session, question, value) {
     );
     await waitFor(
       session,
-      `document.querySelector('#q-' + ${field})?.checked === true`,
+      `document.querySelector('input[type="radio"][name="q-' + ${field} + '"]')?.checked === true`,
       `boolean ${question.field}`
     );
     return;

@@ -15,14 +15,40 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..intake.engine import detect_service, detect_task
+from ..intake.engine import correction_not_covered, detect_service, detect_task
+from .relevance import topic_text
 from ..services import loader
 
 _DOCUMENT_TERMS = (
     "document", "documents", "paper", "papers", "paperwork", "requirement",
-    "requirements", "proof", "what do i need", "what to bring", "checklist",
-    "কাগজ", "কাগজপত্র", "নথি", "প্রমাণ", "প্রয়োজন", "কী লাগে", "কি লাগে",
+    "requirements", "proof", "what do i need", "what to bring", "what should i bring",
+    "what do i bring", "what to carry", "what should i carry", "bring", "carry",
+    "take with me", "which papers", "what papers", "required documents",
+    "documents required", "documents needed", "needed documents", "list of documents",
+    "checklist",
+    "কাগজ", "কাগজপত্র", "নথি", "প্রমাণ", "প্রয়োজন", "কী লাগে", "কি লাগে", "কী লাগবে", "কি লাগবে", "ki lage", "ki lagbe",
     "কী কী লাগে", "কি কি লাগে", "কী কী কাগজ", "kagaj", "kagoj", "nothi", "proyojon",
+    "কার্ড লাগ", "সনদ লাগ", "সার্টিফিকেট লাগ", "পাসপোর্ট লাগ",
+    "কোন কাগজ", "কাগজপত্র কী", "সঙ্গে নিতে", "নিয়ে যেতে", "কী কী নথি",
+)
+
+
+def follow_up(
+    question: str, earlier: list[str], service_id: str | None, language: str = "bn"
+) -> dict[str, Any] | None:
+    """Answer "for a child" or "it is a renewal" after a documents question."""
+    if not service_id or not earlier or len(question.split()) > 6:
+        return None
+    if not _is_document_question(earlier[-1]) or detect_service(earlier[-1]) not in (None, service_id):
+        return None
+    if any(word in topic_text(question) for word in _OTHER_FACETS) or not detect_task(question, service_id):
+        return None
+    return answer(f"{question} {'কাগজপত্র' if language == 'bn' else 'documents'}", service_id, language)
+
+
+_OTHER_FACETS = (
+    "fee", "cost", "how", "step", "status", "where", "ফি", "টাকা", "খরচ", "কত",
+    "কীভাবে", "কিভাবে", "ধাপ", "অবস্থা", "কোথায়", "কী করব", "কি করব",
 )
 
 
@@ -31,23 +57,30 @@ def _is_document_question(question: str) -> bool:
     return any(term in value for term in _DOCUMENT_TERMS)
 
 
-def _condition_label(condition: dict[str, Any], task: dict[str, Any], language: str) -> str:
+def condition_label(condition: dict[str, Any], task: dict[str, Any], language: str) -> str:
+    """Plain wording for one checklist condition; also used by the search index."""
     field = condition.get("field", "")
     operator = condition.get("operator", "eq")
     value = condition.get("value")
     is_bn = language == "bn"
     labels = {
-        ("age", "lt", 5): ("৫ বছরের কম বয়সী", "under 5 years old"),
-        ("age", "gte", 5): ("৫ বছর বা তার বেশি বয়সী", "5 years old or older"),
-        ("age", "lt", 6): ("৬ বছরের কম বয়সী শিশু", "a child under 6"),
-        ("has_own_nid", "eq", False): ("সন্তানের নিজের NID না থাকলে", "if the child has no own NID"),
+        ("age", "lt", 5): ("বয়স ৫ বছরের কম হলে", "if under 5 years old"),
+        ("age", "gte", 5): ("বয়স ৫ বছর বা তার বেশি হলে", "if 5 years old or older"),
+        ("age", "lt", 6): ("শিশুর বয়স ৬ বছরের কম হলে", "if the child is under 6"),
+        ("has_own_nid", "eq", False): ("সন্তানের নিজের NID না থাকলে", "if the child does not have their own NID"),
         ("professional", "eq", True): ("পেশাদার লাইসেন্সের জন্য", "for a professional licence"),
-        ("related_to_deceased", "eq", False): ("মৃতের সাথে সম্পর্ক না থাকলে", "if the applicant is not related to the deceased"),
+        ("related_to_deceased", "eq", False): (
+            "আবেদনকারী মৃত ব্যক্তির পিতা, মাতা, স্বামী/স্ত্রী, সন্তান, দাদা-দাদি বা নানা-নানি না হলে",
+            "if the applicant is not a parent, spouse, child or grandparent of the deceased",
+        ),
         ("has_representative", "eq", True): ("প্রতিনিধির মাধ্যমে আবেদন করলে", "if applying through a representative"),
         ("source_type", "eq", "purchase"): ("জমি কিনে থাকলে", "for purchased land"),
         ("source_type", "eq", "decree"): ("আদালতের আদেশে মালিকানা হলে", "when ownership comes from a court decree"),
         ("source_type", "eq", "inheritance"): ("উত্তরাধিকারে মালিকানা হলে", "for inherited land"),
-        ("source_type", "in", ("gift", "auction", "settlement", "other")): ("অন্য উৎস থেকে মালিকানা হলে", "for another ownership source"),
+        ("source_type", "in", ("gift", "auction", "settlement", "other")): (
+            "হেবা, নিলাম, বন্দোবস্ত বা অন্য সূত্রে মালিকানা হলে",
+            "when ownership comes from a gift (heba), auction, settlement or another source",
+        ),
     }
     key = (field, operator, tuple(value) if isinstance(value, list) else value)
     if key in labels:
@@ -72,9 +105,9 @@ def _document_line(
     label = document["label_bn" if is_bn else "label_en"]
     suffix = []
     if reference.get("required") is False:
-        suffix.append("ঐচ্ছিক" if is_bn else "optional")
+        suffix.append("প্রযোজ্য হলে" if is_bn else "if applicable")
     for condition in reference.get("conditions", []):
-        condition_text = _condition_label(condition, task, language)
+        condition_text = condition_label(condition, task, language)
         # Avoid repeating a condition already stated in the published label
         # (for example \"3R photograph for a child under six\").
         if condition.get("field") == "age" and "under" in label.casefold():
@@ -179,7 +212,7 @@ def answer(question: str, service_id: str | None = None, language: str = "bn") -
     if not _is_document_question(question):
         return None
     resolved = service_id or detect_service(question)
-    if not resolved:
+    if not resolved or correction_not_covered(question, resolved):
         return None
     try:
         service = loader.get_service(resolved)

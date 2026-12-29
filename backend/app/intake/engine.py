@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from typing import Any
 
 from .. import llm
@@ -20,36 +21,47 @@ from ..rag import guard
 from ..services import loader
 
 _BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+_ASCII_TERM_RE = re.compile(r"^[a-z0-9][a-z0-9 .+-]*$")
 
 _SERVICE_TERMS: dict[str, tuple[str, ...]] = {
     "epassport": (
-        "epassport", "e-passport", "passport", "travel document", "blue travel book",
-        "passport booklet", "blue book", "booklet", "newborn passport",
-        "baby passport", "পাসপোর্ট", "ই-পাসপোর্ট", "ভ্রমণ নথি", "immigration",
-        "ইমিগ্রেশন",
+        "epassport", "e-passport", "passport", "passports", "travel document",
+        "blue travel book", "passport booklet", "blue book", "booklet", "booklets",
+        "newborn passport", "baby passport", "পাসপোর্ট", "ই-পাসপোর্ট", "ভ্রমণ নথি",
+        "immigration", "ইমিগ্রেশন",
     ),
     "birth_registration": (
-        "birth registration", "birth certificate", "birth record", "register a birth",
-        "register birth", "birth registered", "newborn", "new born", "জন্ম নিবন্ধন",
-        "জন্ম সনদ", "জন্ম সার্টিফিকেট", "নবজাতক", "bdris",
+        "birth registration", "birth certificate", "birth certificates",
+        "birth record", "register a birth", "register birth", "birth registered",
+        "newborn", "new born", "জন্ম নিবন্ধন", "জন্ম সনদ", "জন্ম সার্টিফিকেট",
+        "নবজাতক", "bdris",
+        "jonmo nibondhon", "jonmo nibondon", "jonmo sonod",
     ),
     "nid": (
         "nid", "national id", "national identity", "identity card", "voter id",
         "voter number", "plastic card", "national identity card", "জাতীয় পরিচয়পত্র",
-        "এনআইডি", "ভোটার আইডি", "পরিচয়পত্র", "election commission",
+        "এনআইডি", "ভোটার আইডি", "নতুন ভোটার", "ভোটার হ", "notun voter", "new voter", "voter registration", "পরিচয়পত্র", "election commission",
     ),
     "driving_licence": (
-        "driving licence", "driving license", "driving", "motorcycle", "motorbike",
+        "driving licence", "driving license", "driving licences",
+        "driving licenses", "driving", "motorcycle", "motorbike",
         "ড্রাইভিং", "মোটরসাইকেল", "brta", "learner", "লার্নার",
+        "পেশাদার লাইসেন্স", "ডুপ্লিকেট লাইসেন্স", "স্মার্ট কার্ড লাইসেন্স",
+        "professional licence", "professional license", "duplicate licence",
+        "duplicate license",
     ),
     "death_registration": (
-        "death registration", "death certificate", "death record", "register a death",
-        "register death", "passed away", "died", "deceased", "মৃত্যু নিবন্ধন",
-        "মৃত্যু সনদ", "মৃত্যু সার্টিফিকেট", "মারা গেছে", "মৃত",
+        "death registration", "death certificate", "death certificates",
+        "death record", "register a death", "register death", "passed away",
+        "died", "deceased", "মৃত্যু নিবন্ধন", "মৃত্যু সনদ", "মৃত্যু সার্টিফিকেট",
+        "মারা গেছে", "মৃত",
+        "mrittu nibondhon", "mrittu sonod",
+        "father's death", "mother's death", "husband's death", "wife's death",
     ),
     "land_mutation": (
-        "mutation", "land mutation", "land", "land record", "land ownership",
-        "transfer ownership", "inherited land", "namjari", "নামজারি", "মিউটেশন",
+        "mutation", "mutations", "land mutation", "land", "land record",
+        "land records", "land ownership", "transfer ownership",
+        "inherited land", "khatian", "khatiyan", "খতিয়ান", "পর্চা", "namjari", "নামজারি", "মিউটেশন",
         "ভূমি", "জমি", "জমির মালিকানা", "ভূমি মন্ত্রণালয়",
     ),
 }
@@ -57,38 +69,38 @@ _SERVICE_TERMS: dict[str, tuple[str, ...]] = {
 # Order is the tie-breaker: more specific / more urgent tasks first.
 _TASK_TERMS: dict[str, list[tuple[str, tuple[str, ...]]]] = {
     "epassport": [
-        ("lost_passport", ("lost", "stolen", "missing", "theft", "হারানো", "হারিয়ে", "চুরি", "খোয়া")),
-        ("renewal", ("renew", "renewal", "re-issue", "reissue", "expired", "expiry", "নবায়ন", "রি-ইস্যু", "মেয়াদ")),
-        ("minor", ("minor", "child", "son", "daughter", "kid", "baby", "infant", "toddler", "শিশু", "সন্তান", "ছেলে", "মেয়ে", "বাচ্চা", "নাবালক", "নবজাতক")),
+        ("lost_passport", ("lost", "losing", "stolen", "missing", "theft", "harie", "hariye", "হারানো", "হারিয়ে", "চুরি", "খোয়া")),
+        ("renewal", ("renew", "renewed", "renewal", "renewals", "re-issue", "reissue", "expired", "expiry", "নবায়ন", "রি-ইস্যু", "মেয়াদ")),
+        ("minor", ("minor", "child", "son", "daughter", "kid", "baby", "infant", "toddler", "baccha", "bacchar", "shishu", "শিশু", "সন্তান", "ছেলে", "মেয়ে", "বাচ্চা", "নাবালক", "নবজাতক")),
         ("first_time_adult", ("first time", "first-time", "first", "new", "প্রথম", "নতুন", "প্রথমবার")),
     ],
     "birth_registration": [
-        ("correction", ("correct", "correction", "change", "wrong", "সংশোধন", "ভুল", "পরিবর্তন")),
-        ("cancellation", ("cancel", "cancellation", "বাতিল")),
-        ("reprint", ("reprint", "duplicate copy", "another copy", "পুনঃমুদ্রণ", "আরেক কপি", "নতুন কপি")),
+        ("correction", ("correct", "correction", "change", "wrong", "songshodhon", "vul", "সংশোধন", "ভুল", "পরিবর্তন")),
+        ("cancellation", ("cancel", "cancellation", "two birth", "বাতিল", "দুইটা", "দুইটি", "দুটি", "দুটো", "একাধিক")),
+        ("reprint", ("reprint", "duplicate copy", "another copy", "a copy", "lost", "পুনঃমুদ্রণ", "আরেক কপি", "নতুন কপি", "হারানো", "হারিয়ে", "harie", "hariye")),
         ("verification", ("verify", "verification", "lookup", "check record", "যাচাই", "অনুসন্ধান")),
         ("status", ("status", "track", "অবস্থা", "ট্র্যাক")),
         ("new_registration", ("new", "register", "registration", "নতুন", "নিবন্ধন", "রেজিস্ট্রেশন")),
     ],
     "nid": [
-        ("correction", ("correct", "correction", "change", "wrong", "সংশোধন", "ভুল", "পরিবর্তন")),
-        ("reissue", ("lost", "damaged", "reissue", "re-issue", "new card", "হারানো", "নষ্ট", "ভাঙা", "নতুন কার্ড")),
-        ("new_registration", ("new", "register", "registration", "first", "নতুন", "নিবন্ধন", "প্রথম")),
+        ("correction", ("correct", "correction", "change", "wrong", "songshodhon", "vul", "সংশোধন", "ভুল", "পরিবর্তন")),
+        ("reissue", ("lost", "damaged", "reissue", "re-issue", "new card", "হারানো", "হারিয়ে", "harie", "hariye", "নষ্ট", "ভাঙা", "নতুন কার্ড")),
+        ("new_registration", ("new", "register", "registration", "first", "notun", "নতুন", "নিবন্ধন", "প্রথম")),
     ],
     "driving_licence": [
-        ("duplicate", ("duplicate", "lost", "ডুপ্লিকেট", "হারানো")),
+        ("duplicate", ("duplicate", "lost", "ডুপ্লিকেট", "হারানো", "হারিয়ে", "harie", "hariye")),
         ("renewal", ("renew", "renewal", "expired", "নবায়ন", "মেয়াদ")),
         ("learner", ("learner", "apprentice", "লার্নার", "শিক্ষানবিশ")),
         ("smart_card", ("smart card", "smart-card", "first", "new", "স্মার্ট কার্ড", "নতুন")),
     ],
     "death_registration": [
-        ("correction", ("correct", "correction", "change", "wrong", "সংশোধন", "ভুল", "পরিবর্তন")),
-        ("reprint", ("reprint", "duplicate copy", "another copy", "পুনঃমুদ্রণ", "আরেক কপি")),
+        ("correction", ("correct", "correction", "change", "wrong", "songshodhon", "vul", "সংশোধন", "ভুল", "পরিবর্তন")),
+        ("reprint", ("reprint", "duplicate copy", "another copy", "a copy", "lost", "পুনঃমুদ্রণ", "আরেক কপি", "নতুন কপি", "হারানো", "হারিয়ে", "harie", "hariye")),
         ("verification", ("verify", "verification", "lookup", "যাচাই", "অনুসন্ধান")),
         ("new_registration", ("new", "register", "registration", "নতুন", "নিবন্ধন")),
     ],
     "land_mutation": [
-        ("review", ("review", "appeal", "রিভিউ", "আপিল", "পুনর্বিচার")),
+        ("review", ("review", "appeal", "rejected", "refused", "রিভিউ", "আপিল", "পুনর্বিচার", "না-মঞ্জুর", "নামঞ্জুর", "না মঞ্জুর", "বাতিল হ")),
         ("track_status", ("track", "status", "check application", "অবস্থা", "ট্র্যাক", "অনুসরণ")),
         ("new_mutation", ("new", "mutation", "namjari", "নতুন", "নামজারি", "মিউটেশন")),
     ],
@@ -148,7 +160,23 @@ def _fold(text: str) -> str:
 
 
 def _score_terms(text: str, terms: tuple[str, ...]) -> int:
-    return sum(1 for term in terms if term.casefold() in text)
+    """Count matching terms.
+
+    ASCII terms match only on word boundaries, so "England" no longer triggers
+    the "land" service and "renewal" no longer matches the "new" task word.
+    Bangla terms keep substring matching because Bangla inflects by adding
+    suffixes. The same approach as ``rag.relevance._has_term``.
+    """
+    value = _fold(text)
+    matches = 0
+    for term in terms:
+        folded = term.casefold()
+        if _ASCII_TERM_RE.match(folded):
+            if re.search(rf"(?<![a-z0-9]){re.escape(folded)}(?![a-z0-9])", value):
+                matches += 1
+        elif folded in value:
+            matches += 1
+    return matches
 
 
 def _best_service(text: str) -> tuple[str | None, int]:
@@ -303,7 +331,10 @@ def _clean_answers(task: dict, raw: Any) -> dict[str, Any]:
 
 _NEGATIVE_NID_RE = re.compile(
     r"(?:nid|এনআইডি)\s*(?:নেই|নাই|nai|nei|no)|"
-    r"(?:no|without|doesn't have|does not have)\s+(?:own\s+)?(?:nid|এনআইডি)",
+    r"(?:no|without|(?:do|does)(?:n't| not) have|has no|have no)\s+(?:(?:an?|any|own|his|her|their|my)\s+){0,2}(?:(?:nid|national id)\b|এনআইডি)|"
+    # A supporting paper named beside another service is not the service asked for.
+    r"(?:without|using|with)\s+(?:an?\s+|my\s+)?(?:nid|national id|birth (?:certificate|registration))\b|"
+    r"(?:nid|এনআইডি|জাতীয় পরিচয়পত্র|জন্ম (?:নিবন্ধন|সনদ))\s*(?:ছাড়া|দিয়ে|chara|diye)",
     re.IGNORECASE,
 )
 
@@ -317,7 +348,61 @@ def detect_service(text: str) -> str | None:
     """
     service_text = _NEGATIVE_NID_RE.sub(" ", text)
     service_id, _ = _best_service(_fold(service_text))
-    return service_id
+    # "Download my NID without ..." still names one service by itself.
+    found = service_id or _best_service(_fold(text))[0]
+    return found or ("birth_registration" if _REGISTER_BABY_RE.search(_nfc(_fold(text))) else None)
+
+
+def _nfc(text: str) -> str:
+    return unicodedata.normalize("NFC", text)
+
+
+# "My baby was born last week, how do I register?" never says "birth registration".
+_REGISTER_BABY_RE = re.compile(_nfc(
+    r"\b(?:baby|child|son|daughter)\b.*\bregist|\bregist\w*\b.*\b(?:baby|child|son|daughter)\b"
+    r"|(?:বাচ্চা|শিশু|সন্তান|ছেলে|মেয়ে).*নিবন্ধন"
+))
+
+
+def other_service_asked_for(question: str, selected: str) -> str | None:
+    """The service a question is about when it is clearly not the selected one.
+
+    An NID or a birth certificate is often only a paper for the selected
+    service, so naming one is not enough: the question must ask for its fee or
+    name one of its own tasks.
+    """
+    named = detect_service(question)
+    if not named or named == selected:
+        return None
+    if named not in ("nid", "birth_registration"):
+        return named
+    value = _fold(question)
+    asks_fee = re.search(r"\b(?:fees?|cost|price)\b|how much|ফি(?![\u0980-\u09ff])|ফি কত|কত টাকা", value)
+    if asks_fee:
+        return named
+    if any(term in value for term in ("need", "require", "লাগ", "প্রয়োজন", "দরকার")):
+        return None
+    return named if detect_task(question, named) not in (None, "new_registration") else None
+
+
+CORRECTION_PATTERN = (
+    r"\b(?:wrong|mistakes?|misspel\w*|corrections?|correcting|typos?)\b|\bcorrect (?:my|the|a|an|it)\b|ভুল|সংশোধন"
+)
+_CORRECTION_RE = re.compile(_nfc(CORRECTION_PATTERN))
+
+
+def correction_not_covered(question: str, service_id: str) -> bool:
+    """True for a correction question about a service without a correction task.
+
+    Its new-application steps or papers would be wrong advice.
+    """
+    if not _CORRECTION_RE.search(_nfc(_fold(question))):
+        return False
+    try:
+        tasks = loader.get_service(service_id).get("tasks", [])
+    except (KeyError, RuntimeError):
+        return False
+    return all(task.get("id") != "correction" for task in tasks)
 
 
 def detect_task(text: str, service_id: str) -> str | None:

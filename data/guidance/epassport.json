@@ -84,10 +84,10 @@
   "tips": [
     {
       "id": "sb_verification_trigger",
-      "text_bn": "আগের পাসপোর্টের তথ্যের সঙ্গে মিল থাকলে পুলিশ ভেরিফিকেশন সাধারণত লাগে না; কিন্তু নাম, পিতা-মাতার নাম, জন্মতারিখ, জন্মস্থান, লিঙ্গ বা স্থায়ী ঠিকানা বদলে আবেদন করলে পাসপোর্ট অফিস থেকে তদন্তের জন্য SB/CSB/DSB-তে পাঠানো হয়।",
-      "text_en": "If the application matches the details of a previous passport, police verification is normally not needed. But changing basic information (name, parents' names, date of birth, birthplace, gender, or permanent address) sends the application from the passport office to SB/CSB/DSB for investigation.",
-      "source_url": "https://specialbranch.gov.bd/nodes/view/22",
-      "last_verified": "2026-11-01"
+      "text_bn": "সরকারি তথ্যে পার্থক্য আছে। স্বরাষ্ট্র মন্ত্রণালয়ের ১৮ ফেব্রুয়ারি ২০২৫-এর পরিপত্র অনুযায়ী, নতুন পাসপোর্টে পুলিশ ভেরিফিকেশন লাগে না; অনলাইনে যাচাই করা NID, আর অপ্রাপ্তবয়স্কদের ক্ষেত্রে অনলাইন জন্ম নিবন্ধনের ভিত্তিতে পাসপোর্ট দেওয়া হয়। নাম, পিতা-মাতার নাম, জন্মতারিখ বা জন্মস্থান বদলালেও এই যাচাই করা তথ্যের ভিত্তিতে পাসপোর্ট দেওয়া যাবে। তবে পুলিশের স্পেশাল ব্রাঞ্চের ওয়েবসাইটে এখনো লেখা আছে, এসব তথ্য, লিঙ্গ বা স্থায়ী ঠিকানা বদলালে ভেরিফিকেশন হয়। তথ্য বদলাতে চাইলে আগে পাসপোর্ট অফিসে জেনে নিন।",
+      "text_en": "Official sources differ. A Home Ministry circular of 18 February 2025 says new passports need no police verification: they are issued on an NID verified online or, for children, an online birth registration certificate. It says a passport with a changed name, parent's name, date of birth or birthplace can also be issued on those verified records. But the police Special Branch website still says those changes, or a new gender or permanent address, go for verification. If you are changing details, ask your passport office first.",
+      "source_url": "https://ssd.gov.bd/pages/static-pages/694032b835ce18e1c0561255",
+      "last_verified": "2026-12-25"
     },
     {
       "id": "permanent_address_rule",

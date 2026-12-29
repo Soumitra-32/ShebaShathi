@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   compareFields,
+  normalizeForCompare,
   normalizeText,
   parseDate,
   toAsciiDigits,
@@ -21,6 +22,15 @@ describe("normalisation", () => {
 
   it("converts bengali digits to ascii", () => {
     expect(toAsciiDigits("১২/০৩/১৯৯০")).toBe("12/03/1990");
+  });
+});
+
+describe("Bangla letters with two encodings", () => {
+  it("treats the same name as equal whichever way it was typed", () => {
+    const twoPart = "\u09b0\u09be\u09af\u09bc\u09b9\u09be\u09a8";
+    const single = "\u09b0\u09be\u09df\u09b9\u09be\u09a8";
+    expect(single).not.toBe(twoPart);
+    expect(normalizeForCompare(single)).toBe(normalizeForCompare(twoPart));
   });
 });
 
@@ -132,6 +142,16 @@ describe("suggestFields", () => {
     const suggestions = suggestFields("পিতার নাম: করিম উল্লাহ");
     expect(suggestions.find((item) => item.field === "name")).toBeUndefined();
     expect(suggestions.find((item) => item.field === "father")?.value).toBe("করিম উল্লাহ");
+  });
+
+  it("does not read a village, post office or road label as the name", () => {
+    const text = ["গ্রামের নাম: রামপুর", "ডাকঘর: সদর", "রাস্তার নাম: প্রধান সড়ক"].join("\n");
+    expect(suggestFields(text).find((item) => item.field === "name")).toBeUndefined();
+  });
+
+  it("still reads an explicit full name", () => {
+    const suggestions = suggestFields("পূর্ণ নাম: রহিম উদ্দিন");
+    expect(suggestions.find((item) => item.field === "name")?.value).toBe("রহিম উদ্দিন");
   });
 
   it("returns nothing when the text has no labels", () => {
