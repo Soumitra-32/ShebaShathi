@@ -1,5 +1,6 @@
 """Chroma retrieval using multilingual E5 embeddings."""
 from functools import lru_cache
+import re
 import sys
 from typing import Any
 
@@ -14,6 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from ml_core.ml.embeddings.embedder import LocalEmbedder
 
 from .onnx_embedder import OnnxEmbedder
+from .relevance import topic_text
 
 COLLECTION_NAME = "sources"
 _SECTION_HINTS = {
@@ -31,10 +33,27 @@ _SECTION_HINTS = {
 }
 
 
+_ASCII_TERM_RE = re.compile(r"^[a-z0-9][a-z0-9 .+-]*$")
+
+
+def _has_term(text: str, term: str) -> bool:
+    """Match an ASCII term on word boundaries; match Bangla as a substring.
+
+    Word boundaries stop short words matching inside longer ones: "how" must
+    not match inside "shown", and "fee" must not match inside an unrelated
+    token. This mirrors ``rag.relevance._has_term``.
+    """
+    if _ASCII_TERM_RE.match(term):
+        return re.search(
+            rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text
+        ) is not None
+    return term in text
+
+
 def infer_section(question: str) -> str | None:
-    value = question.casefold()
+    value = topic_text(question)
     for section, terms in _SECTION_HINTS.items():
-        if any(term in value for term in terms):
+        if any(_has_term(value, term) for term in terms):
             return section
     return None
 
@@ -139,6 +158,35 @@ def _query(collection, question: str, filters: dict[str, Any], limit: int,
     return docs
 
 
+_SECTION_BOOST = 0.02
+
+
+def _merge_ranked(
+    plain: list[dict[str, Any]],
+    focused: list[dict[str, Any]],
+    section: str,
+    limit: int,
+) -> list[dict[str, Any]]:
+    """Merge unfiltered and section-filtered results, best score first.
+
+    The section hint is a ranking boost, not a gate: a clearly better chunk
+    outside the hinted section is still eligible, while an equally good chunk
+    inside the hinted section wins the tie.
+    """
+    merged: dict[str, dict[str, Any]] = {}
+    for doc in [*plain, *focused]:
+        current = merged.get(doc["id"])
+        if current is None or doc["score"] > current["score"]:
+            merged[doc["id"]] = doc
+
+    def rank(doc: dict[str, Any]) -> tuple[float, float]:
+        in_section = (doc.get("metadata", {}).get("section") or "") == section
+        score = float(doc.get("score", 0.0))
+        return (score + (_SECTION_BOOST if in_section else 0.0), score)
+
+    return sorted(merged.values(), key=rank, reverse=True)[:limit]
+
+
 def retrieve(question: str, top_k: int | None = None, min_score: float | None = None,
              service_id: str | None = None, language: str | None = None) -> list[dict[str, Any]]:
     collection = _collection()
@@ -162,13 +210,16 @@ def retrieve(question: str, top_k: int | None = None, min_score: float | None = 
     language_filters.append(filters)
 
     for active in language_filters:
-        docs = []
+        plain = _query(collection, question, active, limit, threshold)
         if section:
-            docs = _query(collection, question, {**active, "section": section}, limit, threshold)
-        # A wrong section hint must not turn a known answer into a dead end.
-        # Retry once without the section filter while keeping the boundary.
-        if not docs:
-            docs = _query(collection, question, active, limit, threshold)
+            # Query both and merge. A wrong section hint can no longer hide the
+            # best chunk, and a right one breaks ties in its favour.
+            focused = _query(
+                collection, question, {**active, "section": section}, limit, threshold
+            )
+            docs = _merge_ranked(plain, focused, section, limit)
+        else:
+            docs = plain
         if docs:
             return docs
     return []

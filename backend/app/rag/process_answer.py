@@ -8,16 +8,19 @@ uses no retrieval word ("steps", "how", "process").
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
-from ..intake.engine import detect_service, detect_task
+from ..intake.engine import correction_not_covered, detect_service, detect_task
 from ..services import loader
+from .relevance import topic_text
 
 _PROCESS_TERMS = (
     "how do i", "how to", "how can i", "steps", "step", "process", "procedure",
     "apply for", "renew", "renewal", "reissue", "re-issue",
-    "what do i need to do", "what should i do",
-    "কীভাবে", "কিভাবে", "প্রক্রিয়া", "পদ্ধতি", "ধাপ", "নবায়ন",
+    "what do i need to do", "what should i do", "what do i do",
+    "কীভাবে", "কিভাবে", "কী করব", "কি করব", "করণীয়",
+    "kivabe", "kibhabe", "ki korbo", "প্রক্রিয়া", "পদ্ধতি", "ধাপ", "নবায়ন",
 )
 
 # A broad "I need a passport for my infant" request also implies the steps.
@@ -41,10 +44,20 @@ _OTHER_TASK_TERMS = (
     "স্ট্যাটাস", "ডেলিভারি", "সময়",
 )
 
+_QUESTION_WORD_RE = re.compile(
+    r"\b(?:what|when|where|who|which|how|why|is|are|do|does|koto|kobe|kothay|ke)\b|কত|কখন|কবে|কোথায়|(?:^|\s)কে(?:\s|$)|কোন|কেন|হেল্পলাইন|helpline"
+)
+
+_TRACK_TERMS = ("status", "track", "tracking", "অবস্থা", "স্ট্যাটাস")
+_TRACK_TASKS = ("status", "track_status")
+
+# Getting an existing certificate in English is not a new registration.
+_ENGLISH_VERSION_RE = re.compile(r"\b(?:in|into|to) english\b|\benglish (?:version|copy|certificate)\b|ইংরেজি|ইংরেজী")
+
 _ELIGIBILITY_TERMS = (
-    "whether", "can i", "can my", "am i", "eligible", "eligibility", "allowed",
+    "whether", "who can", "can i", "can my", "am i", "eligible", "eligibility", "allowed",
     "without", "must i", "need to know", "is it possible", "do i qualify",
-    "qualify", "কিনা", "পারব", "পারে", "যোগ্য", "প্রয়োজন কি", "লাগবে কি",
+    "qualify", "কিনা", "কে আবেদন", "কারা ", "পারব", "পারে", "যোগ্য", "প্রয়োজন কি", "লাগবে কি",
 )
 
 
@@ -102,20 +115,30 @@ def answer(
     language: str = "bn",
 ) -> dict[str, Any] | None:
     """Return deterministic steps for a clearly named task, or ``None``."""
-    value = (question or "").casefold()
-    if not value.strip() or any(term in value for term in _OTHER_TASK_TERMS):
+    value = topic_text(question)
+    if not value.strip():
+        return None
+    # Some services publish steps for following an application.
+    tracks = any(term in value for term in _TRACK_TERMS)
+    others = [term for term in _OTHER_TASK_TERMS if term in value and term not in _TRACK_TERMS]
+    if others or _ENGLISH_VERSION_RE.search(value):
         return None
     if any(term in value for term in _ELIGIBILITY_TERMS):
         return None
     asks_for_steps = any(term in value for term in _PROCESS_TERMS)
     asks_for_task = any(term in value for term in _REQUEST_TERMS)
-    if not asks_for_steps and not asks_for_task:
+    # "জন্ম সনদ সংশোধন" or "death certificate correction" names the task itself.
+    names_task = len(value.split()) <= 4 and not _QUESTION_WORD_RE.search(value)
+    if not asks_for_steps and not asks_for_task and not names_task:
         return None
     resolved = service_id or detect_service(question)
-    if not resolved:
+    if not resolved or correction_not_covered(question, resolved):
         return None
     task_id = detect_task(question, resolved)
-    if not task_id:
+    if names_task and not asks_for_steps and not asks_for_task and task_id == "new_registration":
+        # "নিবন্ধন" is part of the service name, so it does not name a task.
+        return None
+    if not task_id or (tracks and task_id not in _TRACK_TASKS):
         return None
     try:
         service = loader.get_service(resolved)

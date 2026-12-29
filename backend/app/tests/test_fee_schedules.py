@@ -67,7 +67,7 @@ def test_calculate_adds_the_late_renewal_charge_per_year():
     result = fee_schedules.calculate(
         "driving_licence", {"service_type": "renewal", "professional": "no", "years_late": 2}
     )
-    assert result["total"] == 2185 + 400
+    assert result["total"] == 4212 + 2 * 518
     assert result["components"][-1]["id"] == "late_penalty"
 
 
@@ -105,11 +105,20 @@ def test_calculate_rejects_a_service_without_a_verified_schedule(monkeypatch):
 
 
 def test_calculate_returns_verified_nid_birth_death_and_land_totals():
-    assert fee_schedules.calculate("nid", {"request_type": "nid_correction"})["total"] == 230
-    assert fee_schedules.calculate("nid", {"request_type": "other_correction"})["total"] == 115
-    assert fee_schedules.calculate(
-        "nid", {"request_type": "reissue", "delivery": "urgent"}
-    )["total"] == 575
+    # Election Commission fee list, 28 July 2026: first, second, later.
+    for request, totals in (
+        ({"request_type": "nid_correction"}, (230, 345, 460)),
+        ({"request_type": "other_correction"}, (115, 230, 345)),
+        ({"request_type": "reissue", "delivery": "regular"}, (230, 345, 575)),
+        ({"request_type": "reissue", "delivery": "urgent"}, (345, 575, 1150)),
+    ):
+        for occasion, total in zip(("first", "second", "later"), totals):
+            assert fee_schedules.calculate("nid", {**request, "occasion": occasion})["total"] == total
+    both = {"request_type": "both_correction"}
+    assert fee_schedules.calculate("nid", {**both, "occasion": "first"})["total"] == 345
+    for selection in (both, {**both, "occasion": "second"}, {"request_type": "nid_correction"}):
+        with pytest.raises(ValueError, match="not published"):
+            fee_schedules.calculate("nid", selection)
     assert fee_schedules.calculate(
         "birth_registration", {"request_type": "within_45_days"}
     )["total"] == 0

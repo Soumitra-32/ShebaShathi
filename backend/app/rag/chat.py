@@ -21,7 +21,7 @@ import re
 from typing import Any
 
 from .. import llm
-from ..intake.engine import detect_service
+from ..intake.engine import detect_service, other_service_asked_for
 from ..privacy import (
     contains_sensitive_assistant_text,
     contains_sensitive_data,
@@ -35,13 +35,15 @@ from . import (
     payment_answer,
     photo_answer,
     process_answer,
+    quick_answer,
     status_answer,
     verifier,
 )
-from .extractive import supported_excerpt
+from .extractive import best_snippet, supported_excerpt
 from .prompts import FALLBACK_BN, FALLBACK_EN, plain_text
 from .relevance import (
     asks_about_task,
+    is_explicitly_unsupported,
     looks_in_scope,
     scope_clarification,
     semantic_in_scope,
@@ -88,6 +90,10 @@ _SUGGESTIONS: dict[str, dict[str, list[str]]] = {
         "bn": ["মৃত্যু নিবন্ধনের জন্য কী লাগে?", "সনদে সংশোধন করব কীভাবে?", "অনলাইনে কীভাবে যাচাই করব?"],
         "en": ["What is needed for death registration?", "How do I correct the certificate?", "How do I verify it online?"],
     },
+    "land_mutation": {
+        "bn": ["নামজারির ফি কত?", "নামজারির জন্য কী কী কাগজপত্র লাগে?", "নামজারি আবেদনের অবস্থা কীভাবে দেখব?"],
+        "en": ["What is the mutation fee?", "Which documents do I need for mutation?", "How do I track a mutation application?"],
+    },
 }
 
 _GENERAL_SUGGESTIONS = {
@@ -114,14 +120,14 @@ _GREETING_RE = re.compile(
 
 _GREETING_REPLY = {
     "bn": (
-        "হ্যালো! আমি ShebaShathi — পাসপোর্ট, NID, জন্ম ও মৃত্যু নিবন্ধন এবং "
-        "ড্রাইভিং লাইসেন্সের ফি, কাগজপত্র ও স্ট্যাটাস নিয়ে যাচাইকৃত সরকারি উৎস "
+        "হ্যালো! আমি ShebaShathi — পাসপোর্ট, NID, জন্ম ও মৃত্যু নিবন্ধন, "
+        "ড্রাইভিং লাইসেন্স এবং ভূমি নামজারির ফি, কাগজপত্র ও স্ট্যাটাস নিয়ে যাচাইকৃত সরকারি উৎস "
         "থেকে সংক্ষেপে জানাতে পারি। কী জানতে চান?"
     ),
     "en": (
         "Hello! I'm ShebaShathi — I answer short questions on passport, NID, "
-        "birth and death registration and driving licence fees, documents and "
-        "status meanings, from verified official sources. What would you like to know?"
+        "birth and death registration, driving licence and land mutation fees, "
+        "documents and status meanings, from verified official sources. What would you like to know?"
     ),
 }
 
@@ -149,23 +155,40 @@ def _service_names(service_id: str | None) -> tuple[str | None, str | None]:
     return service["service_name_bn"], service["service_name_en"]
 
 
-def _conversation_text(question: str, history: list[dict[str, str]]) -> str:
-    """Text used only for deterministic service detection, never for facts."""
+def _history_text(history: list[dict[str, str]]) -> str:
+    """Recent user turns, newest first, for a service tie-break only."""
     users = [turn["content"] for turn in history[-MAX_HISTORY_TURNS:] if turn.get("role") == "user"]
-    return " ".join([*users[-3:], question])
+    return " ".join(reversed(users[-3:]))
 
 
-def _resolve_service(question: str, history: list[dict[str, str]], service_id: str | None) -> str | None:
+def _resolve_service(
+    question: str,
+    history: list[dict[str, str]],
+    service_id: str | None,
+    last_service_id: str | None = None,
+) -> str | None:
     if service_id:
         try:
             loader.get_service(service_id)
-            return service_id
+            return other_service_asked_for(question, service_id) or service_id
         except (KeyError, RuntimeError):
             return None
-    found = detect_service(_conversation_text(question, history))
+    # The current question is authoritative. History is consulted only when it
+    # names no service, so a mid-conversation switch (passport → NID) follows
+    # the new question instead of being outweighed by older turns.
+    found = detect_service(question)
     if found:
         return found
-    return detect_service(question)
+    found = detect_service(_history_text(history))
+    if found or not history or not last_service_id:
+        return found
+    # A long exchange of short replies pushes the service's name out of the
+    # recent history; the previous reply's service keeps the topic.
+    try:
+        loader.get_service(last_service_id)
+        return last_service_id
+    except (KeyError, RuntimeError):
+        return None
 
 
 def _history_block(history: list[dict[str, str]]) -> str:
@@ -179,13 +202,15 @@ def _history_block(history: list[dict[str, str]]) -> str:
     return "\n".join(lines)
 
 
-def _citation(chunk: dict[str, Any]) -> dict[str, str]:
+def _citation(chunk: dict[str, Any], question: str = "") -> dict[str, str]:
     metadata = chunk["metadata"]
     return {
         "title": metadata.get("title", "Official source"),
         "url": metadata["source_url"],
         "last_verified": metadata["last_verified"],
-        "quote_snippet": chunk["text"][:300],
+        # Cite the supporting sentence so the user can find the claim on the
+        # official page, not an arbitrary prefix of the chunk.
+        "quote_snippet": best_snippet(chunk["text"], question),
     }
 
 
@@ -263,6 +288,7 @@ def _screen_conversation(question: str, history: list[dict[str, str]]) -> bool:
 
 def _deterministic_tool(question: str, service_id: str | None, language: str) -> dict[str, Any] | None:
     tools = (
+        quick_answer.answer,
         fee_answer.answer,
         payment_answer.answer,
         documents_answer.answer,
@@ -273,6 +299,21 @@ def _deterministic_tool(question: str, service_id: str | None, language: str) ->
     for tool in tools:
         try:
             result = tool(question, service_id, language)
+        except Exception:  # noqa: BLE001 - a broken tool must not break the chat
+            result = None
+        if result:
+            return result
+    return None
+
+
+def _follow_up_tool(
+    question: str, history: list[dict[str, str]], service_id: str | None, language: str
+) -> dict[str, Any] | None:
+    """Read a short reply together with the question it completes."""
+    earlier = [turn["content"] for turn in history if turn["role"] == "user"]
+    for tool in (fee_answer.follow_up, documents_answer.follow_up):
+        try:
+            result = tool(question, earlier, service_id, language)
         except Exception:  # noqa: BLE001 - a broken tool must not break the chat
             result = None
         if result:
@@ -325,6 +366,7 @@ def respond(
     history: list[dict[str, str]] | None = None,
     language: str = "bn",
     service_id: str | None = None,
+    last_service_id: str | None = None,
 ) -> dict[str, Any]:
     """Run one chat turn and return a validated response payload."""
     clean_history = [
@@ -332,7 +374,7 @@ def respond(
         for turn in (history or [])
         if isinstance(turn, dict) and turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str)
     ][-MAX_HISTORY_TURNS:]
-    resolved = _resolve_service(question, clean_history, service_id)
+    resolved = _resolve_service(question, clean_history, service_id, last_service_id)
     name_bn, name_en = _service_names(resolved)
 
     unsafe = guard.classify(question)
@@ -372,7 +414,10 @@ def respond(
 
     # Deterministic tools answer from data alone and never contact a model
     # provider, so they may run even when the message looks sensitive.
-    deterministic = _deterministic_tool(question, resolved, language)
+    deterministic = (
+        _follow_up_tool(question, clean_history, resolved, language)
+        or _deterministic_tool(question, resolved, language)
+    )
     if deterministic is not None:
         return {
             **deterministic,
@@ -392,12 +437,15 @@ def respond(
     # is outside the supported service domain. This keeps an unrelated chunk
     # from being shown as an answer. The lexical check runs first; a semantic
     # fallback catches paraphrases that share no vocabulary with the catalog.
-    in_scope = looks_in_scope(question, resolved)
-    if not in_scope:
-        in_scope = semantic_in_scope(question)
+    # A trade licence, an international licence or land tax is never answered
+    # from a neighbouring service, even when one is selected.
+    unsupported = is_explicitly_unsupported(question)
+    in_scope = not unsupported and (
+        looks_in_scope(question, resolved) or semantic_in_scope(question)
+    )
 
     if not in_scope:
-        if asks_about_task(question) and _is_short_task_question(question):
+        if not unsupported and asks_about_task(question) and _is_short_task_question(question):
             answer = scope_clarification(language)
             generation_mode = "clarify"
             answer_found = True
@@ -481,7 +529,7 @@ def respond(
             verified = verifier.verify(candidate, question)
             if verified.get("grounded"):
                 by_id = {doc["id"]: doc for doc in docs}
-                citations = [_citation(by_id[chunk_id]) for chunk_id in verified["used_chunk_ids"] if chunk_id in by_id]
+                citations = [_citation(by_id[chunk_id], question) for chunk_id in verified["used_chunk_ids"] if chunk_id in by_id]
                 return {
                     "answer": verified["answer"],
                     "citations": citations,
@@ -508,7 +556,7 @@ def respond(
         note = screened_note(language) if screened else ""
         return {
             "answer": supported["text"] + note,
-            "citations": [_citation(supported)],
+            "citations": [_citation(supported, question)],
             "grounded": True,
             "answer_found": True,
             "retrieved_chunks": [

@@ -144,6 +144,7 @@ def check_service(
     changed: list[str] = []
     unreachable: list[str] = []
     skipped: list[str] = []
+    read_count = 0
 
     for url in service_urls(service):
         if not allow(url):
@@ -155,23 +156,26 @@ def check_service(
             unreachable.append(url)
             hashes[url] = old_hashes.get(url, "")
             continue
+        read_count += 1
         digest = hashlib.sha256(body).hexdigest()
         hashes[url] = digest
         old = old_hashes.get(url)
         if old and old != digest:
             changed.append(url)
 
+    # "unchanged" is a claim shown to citizens, so it needs at least one page
+    # that was really read in this run.
     if changed:
         status = "changed"
-    elif unreachable and not hashes:
-        status = "unreachable"
+    elif not read_count:
+        status = "unreachable" if unreachable else "not_checked"
     elif unreachable:
         status = "partial"
     else:
         status = "unchanged"
 
     return {
-        "last_checked": _iso(),
+        "last_checked": _iso() if read_count or unreachable else previous.get("last_checked"),
         "status": status,
         "changed_urls": changed,
         "unreachable_urls": unreachable,

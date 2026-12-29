@@ -3,8 +3,10 @@ ShebaShathi BD - Backend API
 FastAPI application for e-Passport services.
 """
 import asyncio
+import functools
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 if sys.platform == "win32":
     # On Windows the default Proactor event loop can abort the whole server with
@@ -15,11 +17,10 @@ if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from typing import Optional
 import json
 from pathlib import Path
 
@@ -50,11 +51,12 @@ from .rag import fee_answer as rag_fee_answer
 from .rag import payment_answer as rag_payment_answer
 from .rag import photo_answer as rag_photo_answer
 from .rag import process_answer as rag_process_answer
+from .rag import quick_answer as rag_quick_answer
 from .rag import status_answer as rag_status_answer
 from .guidance import get_guide as get_status_guide
 from .rag import chat as rag_chat
 from .rag import brief as rag_brief
-from .rag.extractive import supported_excerpt
+from .rag.extractive import best_snippet, supported_excerpt
 from .rag.relevance import (
     asks_about_task,
     is_explicitly_unsupported,
@@ -70,26 +72,53 @@ app = FastAPI(
     version="0.1.0",
 )
 
+# Exactly one worker, on purpose. The cached embedder and Chroma client fail
+# intermittently when they are reused from a thread other than the one that
+# created them (DECISIONS 2026-11-02, P11-6), so every retrieval call has to
+# run on this thread. Keeping it off the event loop means a slow model provider
+# delays the next question, but no longer freezes /health and the guides.
+_retrieval_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="retrieval")
+
+
+async def _run_retrieval(call, *args):
+    """Run a blocking retrieval/generation call on the one retrieval thread."""
+    return await asyncio.get_running_loop().run_in_executor(
+        _retrieval_executor, functools.partial(call, *args)
+    )
+
+
+# The index is built offline and never changes while the server runs. Caching
+# the count keeps /health from queueing behind a question in progress.
+_index_count = 0
+
+
+async def _cached_index_count() -> int:
+    global _index_count
+    if _index_count == 0:
+        from .rag.retriever import collection_count
+
+        _index_count = await _run_retrieval(collection_count)
+    return _index_count
+
 
 @app.on_event("startup")
 async def warm_retrieval_index() -> None:
     """Warm Chroma and the embedding model before accepting real questions.
 
     The first embedding call can take tens of seconds on a cold machine (model
-    load and cache checks). The warmup deliberately runs on the startup event
-    loop instead of a background thread: the embedder and Chroma client are
-    cached, and reusing an instance created on another thread made retrieval
-    fail intermittently. Set ``WARM_RETRIEVAL=false`` to skip this and pay the
-    cold-start cost on the first question instead.
+    load and cache checks). The warmup runs on the retrieval thread, which is
+    the only thread that may use the cached embedder and Chroma client. Set
+    ``WARM_RETRIEVAL=false`` to skip this and pay the cold-start cost on the
+    first question instead.
     """
     if (os.environ.get("WARM_RETRIEVAL", "true") or "").lower() in ("0", "false", "no"):
         return
 
     try:
-        from .rag.retriever import collection_count, retrieve
+        from .rag.retriever import retrieve
 
-        collection_count()
-        retrieve("passport application documents")
+        await _cached_index_count()
+        await _run_retrieval(retrieve, "passport application documents")
     except Exception:  # noqa: BLE001 - warming must never block startup
         pass
 
@@ -170,7 +199,8 @@ async def intake(req: IntakeRequest, request: Request):
                 }
             },
         )
-    return intake_engine.route(
+    return await run_in_threadpool(
+        intake_engine.route,
         req.text,
         req.language,
         service_id=req.service_id,
@@ -260,7 +290,7 @@ async def service_checklist_brief(service_id: str, req: ServiceChecklistRequest,
     except Exception:
         raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The checklist could not be generated."}})
     try:
-        result = rag_brief.generate(checklist, service, req.language)
+        result = await run_in_threadpool(rag_brief.generate, checklist, service, req.language)
         return {**result, "source_url": checklist["source_url"], "last_verified": checklist["last_verified"]}
     except Exception:
         raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The explanation could not be generated."}})
@@ -280,11 +310,13 @@ async def copilot_chat(req: CopilotChatRequest, request: Request):
         except KeyError:
             raise HTTPException(status_code=404, detail={"error": {"code": "SERVICE_NOT_FOUND", "message": "The requested service is not available."}})
     try:
-        return rag_chat.respond(
+        return await _run_retrieval(
+            rag_chat.respond,
             req.question,
             [turn.model_dump() for turn in req.history],
             req.language,
             req.service_id,
+            req.last_service_id,
         )
     except Exception:
         raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The assistant could not answer right now."}})
@@ -304,6 +336,11 @@ async def copilot_ask(req: CopilotAskRequest, request: Request):
     and never reaches the LLM.
     """
     enforce_rate_limit(copilot_limiter, request)
+    return await _run_retrieval(_answer_question, req)
+
+
+def _answer_question(req: CopilotAskRequest) -> CopilotAskResponse:
+    """Blocking part of ``/api/copilot/ask``; runs on the retrieval thread."""
     unsafe_category = rag_guard.classify(req.question)
     if unsafe_category:
         return CopilotAskResponse(
@@ -336,12 +373,21 @@ async def copilot_ask(req: CopilotAskRequest, request: Request):
             answer=fallback,
             citations=[],
             grounded=False,
-            answer_found=True,
+            answer_found=False,
             retrieved_chunks=[],
             generation_mode="not_found",
             llm_provider="none",
             llm_model=None,
         )
+
+    # Short rule questions with one published answer come first, so the fee,
+    # checklist and step tools cannot answer them with a related list.
+    try:
+        quick = rag_quick_answer.answer(req.question, req.service_id, req.language)
+    except Exception:
+        quick = None
+    if quick is not None:
+        return CopilotAskResponse(**quick)
 
     # Verified fee amounts are deterministic. The LLM never chooses between
     # regular, express and super-express tiers.
@@ -423,7 +469,7 @@ async def copilot_ask(req: CopilotAskRequest, request: Request):
                     "title": supported["metadata"].get("title", "Official source"),
                     "url": supported["metadata"]["source_url"],
                     "last_verified": supported["metadata"]["last_verified"],
-                    "quote_snippet": supported["text"][:300],
+                    "quote_snippet": best_snippet(supported["text"], req.question),
                 }],
                 grounded=True,
                 answer_found=True,
@@ -542,7 +588,7 @@ async def copilot_ask(req: CopilotAskRequest, request: Request):
                 "title": metadata.get("title", "Official source"),
                 "url": metadata["source_url"],
                 "last_verified": metadata["last_verified"],
-                "quote_snippet": chunk["text"][:300],
+                "quote_snippet": best_snippet(chunk["text"], req.question),
             })
 
         return CopilotAskResponse(
@@ -586,18 +632,18 @@ async def check_red_flag(req: RedFlagCheckRequest):
     except ValueError as e:
         raise HTTPException(status_code=422, detail={"error": {"code": "VALIDATION_ERROR", "message": str(e)}})
     except Exception:
-        raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The fee could not be calculated."}})
+        raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The fee could not be checked."}})
 
 @app.post("/api/grs/draft", tags=["GRS Drafter"])
 async def draft_grs(req: GRSDraftRequest):
     """
-    Generate a formal complaint letter for GRS (General Registration)
+    Generate a formal complaint letter for the GRS (Grievance Redress System)
     """
     try:
         result = grs_drafter.generate(req)
         return result
     except Exception:
-        raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The fee could not be checked."}})
+        raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The complaint draft could not be generated."}})
 
 if __name__ == "__main__":
     import uvicorn
@@ -616,9 +662,8 @@ async def health():
     with fees_path.open("r", encoding="utf-8") as source:
         data_last_verified = json.load(source).get("last_verified")
     from . import llm
-    from .rag.retriever import collection_count
     provider = llm.describe_provider()
-    index_count = collection_count()
+    index_count = await _cached_index_count()
     return {
         "status": "ok",
         "data_last_verified": data_last_verified,
@@ -655,4 +700,4 @@ async def calculate_fees(req: FeeCalculateRequest):
     except ValueError as e:
         raise HTTPException(status_code=422, detail={"error": {"code": "VALIDATION_ERROR", "message": str(e)}})
     except Exception:
-        raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The complaint draft could not be generated."}})
+        raise HTTPException(status_code=500, detail={"error": {"code": "INTERNAL_ERROR", "message": "The fee could not be calculated."}})

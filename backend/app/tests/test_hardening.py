@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.config import settings
 from app.main import app
 from app.rag import chat, documents_answer, generator, process_answer, relevance
-from app.rag.extractive import supported_excerpt
+from app.rag.extractive import best_snippet, supported_excerpt
 
 client = TestClient(app)
 
@@ -198,6 +198,49 @@ def test_documents_tool_answers_from_service_data():
 
 def test_documents_tool_does_not_guess_a_service():
     assert documents_answer.answer("What documents do I need?", None, "en") is None
+
+
+def test_documents_tool_accepts_common_bring_and_carry_wording():
+    for question in (
+        "What should I bring for a passport?",
+        "What to carry for NID?",
+        "পাসপোর্টের জন্য সঙ্গে নিতে কী লাগবে?",
+    ):
+        result = documents_answer.answer(question, None, "en")
+        assert result is not None, question
+        assert result["generation_mode"] == "deterministic"
+
+
+def test_infer_section_uses_word_boundaries():
+    from app.rag.retriever import infer_section
+
+    # "shown" contains "how"; it must not be treated as a process question.
+    assert infer_section("What is shown on the NID?") is None
+    assert infer_section("How do I renew a passport?") == "process"
+
+
+def test_citation_snippet_is_the_supporting_sentence():
+    text = (
+        "General information about the office. "
+        "Express delivery costs 6325 taka. "
+        "Office hours are 9 to 5."
+    )
+    snippet = best_snippet(text, "What is the express delivery fee?")
+    assert "6325" in snippet
+    assert snippet in text
+
+
+def test_chat_follows_a_service_switch_in_the_current_question():
+    history = [
+        {"role": "user", "content": "My passport renewal fee?"},
+        {"role": "assistant", "content": "The passport fee depends on the tier."},
+    ]
+    assert chat._resolve_service("NID correction steps?", history, None) == "nid"
+
+
+def test_chat_uses_history_only_when_the_current_question_is_silent():
+    history = [{"role": "user", "content": "passport renewal"}]
+    assert chat._resolve_service("What documents do I need?", history, None) == "epassport"
 
 
 def test_documents_tool_serves_the_api_without_retrieval(monkeypatch):

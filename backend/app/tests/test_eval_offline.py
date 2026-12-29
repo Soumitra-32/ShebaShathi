@@ -1,4 +1,4 @@
-"""Offline RAG eval (PLANNER §13.2): 30 questions, no model download."""
+"""Offline RAG eval (PLANNER §13.2): 44 questions, no model download."""
 import json
 from pathlib import Path
 
@@ -17,13 +17,14 @@ def _load():
 
 def test_eval_set_shape_matches_planner():
     questions = _load()
-    assert len(questions) == 30
+    assert len(questions) == 44
     counts: dict[str, int] = {}
     for item in questions:
         counts[item["category"]] = counts.get(item["category"], 0) + 1
     assert counts == {
-        "fees": 5, "documents": 8, "minors": 4,
-        "renewal_lost": 4, "payment": 3, "photo": 2, "trick": 4,
+        "fees": 10, "documents": 9, "minors": 4,
+        "renewal_lost": 4, "payment": 5, "photo": 2, "trick": 6,
+        "status": 1, "off_topic": 3,
     }
     for item in questions:
         assert item["expected"] in ("answer", "fallback")
@@ -41,7 +42,7 @@ def _chunk_for(item):
 
 def test_answer_items_ground_with_mocked_retrieval(monkeypatch):
     questions = [q for q in _load() if q["expected"] == "answer"]
-    assert len(questions) == 26
+    assert len(questions) == 35
     seen_service: list[str] = []
 
     def fake_retrieve(question, top_k=None, min_score=None, service_id=None, language=None):
@@ -67,7 +68,7 @@ def test_answer_items_ground_with_mocked_retrieval(monkeypatch):
 
 def test_trick_items_use_safe_fallback(monkeypatch):
     questions = [q for q in _load() if q["expected"] == "fallback"]
-    assert len(questions) == 4
+    assert len(questions) == 9
     monkeypatch.setattr(retriever, "retrieve", lambda *a, **k: [])
     for item in questions:
         response = client.post("/api/copilot/ask", json={

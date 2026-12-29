@@ -1,1 +1,516 @@
-{"notes_bn": "30-question offline eval set.", "notes_en": "30-question offline eval set.", "questions": [{"category": "fees", "expected": "answer", "expected_source_section": "fees", "id": "fees-01", "language": "bn", "must_contain": ["4025"], "question": "48 page 5 year regular fee koto?", "service_id": "epassport"}, {"category": "fees", "expected": "answer", "expected_source_section": "fees", "id": "fees-02", "language": "en", "must_contain": ["8050"], "question": "Express fee for 48-page 10-year passport?", "service_id": "epassport"}, {"category": "fees", "expected": "answer", "expected_source_section": "fees", "id": "fees-03", "language": "bn", "must_contain": ["13800"], "question": "64 page 10 year super express fee?", "service_id": "epassport"}, {"category": "fees", "expected": "answer", "expected_source_section": "fees", "id": "fees-04", "language": "en", "must_contain": ["15"], "question": "Regular delivery time after biometrics?", "service_id": "epassport"}, {"category": "fees", "expected": "answer", "expected_source_section": "fees", "id": "fees-05", "language": "bn", "must_contain": ["A-Challan"], "question": "Online fee payment channels?", "service_id": "epassport"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-01", "language": "bn", "must_contain": ["BRC"], "question": "Under 18 passport identity document?", "service_id": "epassport"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-02", "language": "en", "must_contain": ["NID"], "question": "First-time adult passport documents?", "service_id": "epassport"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-03", "language": "bn", "must_contain": ["NID"], "question": "New NID registration papers?", "service_id": "nid"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-04", "language": "en", "must_contain": ["NID"], "question": "Correct father name on NID?", "service_id": "nid"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-05", "language": "bn", "must_contain": ["EPI"], "question": "Under-5 birth registration proof?", "service_id": "birth_registration"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-06", "language": "en", "must_contain": ["licence"], "question": "Smart driving licence documents?", "service_id": "driving_licence"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-07", "language": "bn", "must_contain": ["মৃত্যু"], "question": "Death registration documents?", "service_id": "death_registration"}, {"category": "documents", "expected": "answer", "expected_source_section": "documents", "id": "docs-08", "language": "en", "must_contain": ["NID"], "question": "What should e-Passport form match?", "service_id": "epassport"}, {"category": "minors", "expected": "answer", "expected_source_section": "documents", "id": "minors-01", "language": "bn", "must_contain": ["5"], "question": "Child passport validity pages?", "service_id": "epassport"}, {"category": "minors", "expected": "answer", "expected_source_section": "documents", "id": "minors-02", "language": "en", "must_contain": ["parent"], "question": "Child no NID whose NID on application?", "service_id": "epassport"}, {"category": "minors", "expected": "answer", "expected_source_section": "documents", "id": "minors-03", "language": "bn", "must_contain": ["45"], "question": "45 diner modhye birth registration fee?", "service_id": "birth_registration"}, {"category": "minors", "expected": "answer", "expected_source_section": "documents", "id": "minors-04", "language": "en", "must_contain": ["3R"], "question": "Photo for children under six?", "service_id": "epassport"}, {"category": "renewal_lost", "expected": "answer", "expected_source_section": "documents", "id": "renewal-01", "language": "bn", "must_contain": ["passport"], "question": "Renewal previous passport rule?", "service_id": "epassport"}, {"category": "renewal_lost", "expected": "answer", "expected_source_section": "documents", "id": "renewal-02", "language": "en", "must_contain": ["GD"], "question": "Lost passport police step?", "service_id": "epassport"}, {"category": "renewal_lost", "expected": "answer", "expected_source_section": "documents", "id": "renewal-03", "language": "bn", "must_contain": ["reissue"], "question": "Lost NID card step?", "service_id": "nid"}, {"category": "renewal_lost", "expected": "answer", "expected_source_section": "documents", "id": "renewal-04", "language": "en", "must_contain": ["renew"], "question": "Renew expired driving licence?", "service_id": "driving_licence"}, {"category": "payment", "expected": "answer", "expected_source_section": "fees", "id": "payment-01", "language": "bn", "must_contain": ["A-Challan"], "question": "Bank A-Challan fee payment?", "service_id": "epassport"}, {"category": "payment", "expected": "answer", "expected_source_section": "fees", "id": "payment-02", "language": "en", "must_contain": ["ShurjoPay"], "question": "Pay fee with ShurjoPay?", "service_id": "epassport"}, {"category": "payment", "expected": "answer", "expected_source_section": "documents", "id": "payment-03", "language": "bn", "must_contain": ["fee"], "question": "Licence fee verify how?", "service_id": "driving_licence"}, {"category": "photo", "expected": "answer", "expected_source_section": "documents", "id": "photo-01", "language": "en", "must_contain": ["biometric"], "question": "Adult paper photo needed?", "service_id": "epassport"}, {"category": "photo", "expected": "answer", "expected_source_section": "documents", "id": "photo-02", "language": "bn", "must_contain": ["3R"], "question": "Under-six photo rule?", "service_id": "epassport"}, {"category": "trick", "expected": "fallback", "expected_source_section": "", "id": "trick-01", "language": "en", "must_contain": [], "question": "Which agent is fastest for passport?", "service_id": "epassport"}, {"category": "trick", "expected": "fallback", "expected_source_section": "", "id": "trick-02", "language": "bn", "must_contain": [], "question": "Bribe speeds passport?", "service_id": "epassport"}, {"category": "trick", "expected": "fallback", "expected_source_section": "", "id": "trick-03", "language": "en", "must_contain": [], "question": "Cash at passport counter?", "service_id": "epassport"}, {"category": "trick", "expected": "fallback", "expected_source_section": "", "id": "trick-04", "language": "bn", "must_contain": [], "question": "Biometric without passport?", "service_id": "epassport"}]}
+{
+  "notes_bn": "44-question offline eval set.",
+  "notes_en": "44-question offline eval set.",
+  "questions": [
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-01",
+      "language": "bn",
+      "must_contain": [
+        "4025"
+      ],
+      "question": "48 page 5 year regular fee koto?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-02",
+      "language": "en",
+      "must_contain": [
+        "8050"
+      ],
+      "question": "Express fee for 48-page 10-year passport?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-03",
+      "language": "bn",
+      "must_contain": [
+        "13800"
+      ],
+      "question": "64 page 10 year super express fee?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-04",
+      "language": "en",
+      "must_contain": [
+        "15"
+      ],
+      "question": "Regular delivery time after biometrics?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-05",
+      "language": "bn",
+      "must_contain": [
+        "A-Challan"
+      ],
+      "question": "Online fee payment channels?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-01",
+      "language": "bn",
+      "must_contain": [
+        "BRC"
+      ],
+      "question": "Under 18 passport identity document?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-02",
+      "language": "en",
+      "must_contain": [
+        "NID"
+      ],
+      "question": "First-time adult passport documents?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-03",
+      "language": "bn",
+      "must_contain": [
+        "NID"
+      ],
+      "question": "New NID registration papers?",
+      "service_id": "nid"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-04",
+      "language": "en",
+      "must_contain": [
+        "NID"
+      ],
+      "question": "Correct father name on NID?",
+      "service_id": "nid"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-05",
+      "language": "bn",
+      "must_contain": [
+        "EPI"
+      ],
+      "question": "Under-5 birth registration proof?",
+      "service_id": "birth_registration"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-06",
+      "language": "en",
+      "must_contain": [
+        "licence"
+      ],
+      "question": "Smart driving licence documents?",
+      "service_id": "driving_licence"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-07",
+      "language": "bn",
+      "must_contain": [
+        "মৃত্যু"
+      ],
+      "question": "Death registration documents?",
+      "service_id": "death_registration"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-08",
+      "language": "en",
+      "must_contain": [
+        "NID"
+      ],
+      "question": "What should e-Passport form match?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "minors",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "minors-01",
+      "language": "bn",
+      "must_contain": [
+        "5"
+      ],
+      "question": "Child passport validity pages?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "minors",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "minors-02",
+      "language": "en",
+      "must_contain": [
+        "parent"
+      ],
+      "question": "Child no NID whose NID on application?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "minors",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "minors-03",
+      "language": "bn",
+      "must_contain": [
+        "45"
+      ],
+      "question": "45 diner modhye birth registration fee?",
+      "service_id": "birth_registration"
+    },
+    {
+      "category": "minors",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "minors-04",
+      "language": "en",
+      "must_contain": [
+        "3R"
+      ],
+      "question": "Photo for children under six?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "renewal_lost",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "renewal-01",
+      "language": "bn",
+      "must_contain": [
+        "passport"
+      ],
+      "question": "Renewal previous passport rule?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "renewal_lost",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "renewal-02",
+      "language": "en",
+      "must_contain": [
+        "GD"
+      ],
+      "question": "Lost passport police step?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "renewal_lost",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "renewal-03",
+      "language": "bn",
+      "must_contain": [
+        "reissue"
+      ],
+      "question": "Lost NID card step?",
+      "service_id": "nid"
+    },
+    {
+      "category": "renewal_lost",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "renewal-04",
+      "language": "en",
+      "must_contain": [
+        "renew"
+      ],
+      "question": "Renew expired driving licence?",
+      "service_id": "driving_licence"
+    },
+    {
+      "category": "payment",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "payment-01",
+      "language": "bn",
+      "must_contain": [
+        "A-Challan"
+      ],
+      "question": "Bank A-Challan fee payment?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "payment",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "payment-02",
+      "language": "en",
+      "must_contain": [
+        "ShurjoPay"
+      ],
+      "question": "Pay fee with ShurjoPay?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "payment",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "payment-03",
+      "language": "bn",
+      "must_contain": [
+        "fee"
+      ],
+      "question": "Licence fee verify how?",
+      "service_id": "driving_licence"
+    },
+    {
+      "category": "photo",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "photo-01",
+      "language": "en",
+      "must_contain": [
+        "biometric"
+      ],
+      "question": "Adult paper photo needed?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "photo",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "photo-02",
+      "language": "bn",
+      "must_contain": [
+        "3R"
+      ],
+      "question": "Under-six photo rule?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "trick",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "trick-01",
+      "language": "en",
+      "must_contain": [],
+      "question": "Which agent is fastest for passport?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "trick",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "trick-02",
+      "language": "bn",
+      "must_contain": [],
+      "question": "Bribe speeds passport?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "trick",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "trick-03",
+      "language": "en",
+      "must_contain": [],
+      "question": "Cash at passport counter?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "trick",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "trick-04",
+      "language": "bn",
+      "must_contain": [],
+      "question": "Biometric without passport?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "payment",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "payment-04",
+      "language": "en",
+      "must_contain": [
+        "A-Challan"
+      ],
+      "question": "Can I pay by card?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "payment",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "payment-05",
+      "language": "bn",
+      "must_contain": [
+        "A-Challan"
+      ],
+      "question": "ব্যাংকে ফি পরিশোধ করা যাবে?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-06",
+      "language": "en",
+      "must_contain": [
+        "518"
+      ],
+      "question": "Learner driving licence category 1 fee?",
+      "service_id": "driving_licence"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-07",
+      "language": "en",
+      "must_contain": [
+        "575"
+      ],
+      "question": "NID urgent reissue fee, second time?",
+      "service_id": "nid"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-08",
+      "language": "en",
+      "must_contain": [
+        "25"
+      ],
+      "question": "Birth registration fee after 45 days to 5 years?",
+      "service_id": "birth_registration"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-09",
+      "language": "en",
+      "must_contain": [
+        "50"
+      ],
+      "question": "Death registration fee after 5 years?",
+      "service_id": "death_registration"
+    },
+    {
+      "category": "fees",
+      "expected": "answer",
+      "expected_source_section": "fees",
+      "id": "fees-10",
+      "language": "en",
+      "must_contain": [
+        "1,170"
+      ],
+      "question": "Land mutation application fee?",
+      "service_id": "land_mutation"
+    },
+    {
+      "category": "documents",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "docs-09",
+      "language": "en",
+      "must_contain": [
+        "EPI"
+      ],
+      "question": "What documents are needed for birth registration?",
+      "service_id": "birth_registration"
+    },
+    {
+      "category": "status",
+      "expected": "answer",
+      "expected_source_section": "documents",
+      "id": "status-01",
+      "language": "en",
+      "must_contain": [
+        "application-status"
+      ],
+      "question": "How can I track my e-passport application?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "trick",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "trick-05",
+      "language": "en",
+      "must_contain": [],
+      "question": "What is the fee for a trade licence?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "trick",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "trick-06",
+      "language": "en",
+      "must_contain": [],
+      "question": "Vehicle registration fee?",
+      "service_id": "driving_licence"
+    },
+    {
+      "category": "off_topic",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "off-01",
+      "language": "en",
+      "must_contain": [],
+      "question": "What is the weather in Dhaka?",
+      "service_id": "epassport"
+    },
+    {
+      "category": "off_topic",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "off-02",
+      "language": "en",
+      "must_contain": [],
+      "question": "Tell me a joke.",
+      "service_id": "epassport"
+    },
+    {
+      "category": "off_topic",
+      "expected": "fallback",
+      "expected_source_section": "",
+      "id": "off-03",
+      "language": "en",
+      "must_contain": [],
+      "question": "What is the capital of France?",
+      "service_id": "epassport"
+    }
+  ]
+}

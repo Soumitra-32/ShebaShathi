@@ -1,3 +1,5 @@
+import copy
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -150,7 +152,63 @@ def test_service_documents_carry_source_and_review_date():
     for document in documents:
         assert document["source_url"].startswith("https://")
         assert document["last_verified"]
-    assert any(document["id"] == "police_report" for document in documents)
+    ids = {document["id"] for document in documents}
+    assert "dope_test_report" in ids
+    # BRTA (30 June 2026): a police verification report does not currently apply.
+    assert "police_report" not in ids
+
+
+def test_dope_test_is_only_for_professional_licences():
+    response = client.post("/api/services/driving_licence/checklist", json={
+        "task": "smart_card", "answers": {"professional": False},
+    })
+    assert response.status_code == 200
+    assert "dope_test_report" not in {document["id"] for document in response.json()["documents"]}
+
+
+def test_guides_do_not_link_to_pages_that_refuse_direct_visits():
+    """BDRIS answers 403 to deep links, and the city-corporation copy is gone."""
+    from app.rag import ingest
+
+    for service_id in ("birth_registration", "death_registration"):
+        service = loader.get_service(service_id)
+        links = service["official_links"] + [
+            link for task in service["tasks"] for link in task["official_links"]
+        ]
+        urls = {link["url"] for link in links} | {service["source_url"]}
+        urls |= {document["source_url"] for document in service["documents"]}
+        for url in urls:
+            assert "dscc.gov.bd" not in url
+            if url.startswith("https://bdris.gov.bd"):
+                assert url == "https://bdris.gov.bd/"
+    text = "\n".join(item["text"] for item in ingest.load_all_documents())
+    assert "dscc.gov.bd" not in text
+    assert "bdris.gov.bd/br/" not in text and "bdris.gov.bd/dr/" not in text
+
+
+def test_rules_without_a_working_source_say_so_in_both_languages():
+    unverified = {
+        "birth_registration": {"birth_proof_under5", "correction_supporting_document"},
+        "death_registration": {"death_proof", "guardian_proof"},
+    }
+    for service_id, expected in unverified.items():
+        documents = {item["id"]: item for item in loader.get_service(service_id)["documents"]}
+        for document_id in expected:
+            document = documents[document_id]
+            assert "manual verification required" in document["label_en"]
+            assert "যাচাই প্রয়োজন" in document["label_bn"]
+            # The review date must not move: nothing was re-verified.
+            assert document["last_verified"] == "2026-10-17"
+
+
+def test_optional_passport_papers_are_not_presented_as_required():
+    response = client.post("/api/services/epassport/checklist", json={
+        "task": "renewal", "answers": {},
+    })
+    assert response.status_code == 200
+    documents = {item["id"]: item for item in response.json()["documents"]}
+    assert documents["service_certificate"]["required"] is False
+    assert documents["marital_record"]["required"] is False
 
 
 def test_loader_rejects_invalid_contract():
@@ -188,3 +246,97 @@ def test_copilot_rejects_unknown_service_id():
     })
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "SERVICE_NOT_FOUND"
+
+def test_source_check_never_claims_unchanged_without_reading_a_page():
+    from app.services import refresh
+
+    def unreachable(url):
+        raise OSError("offline")
+
+    service = loader.get_service("epassport")
+    first = refresh.check_service(service, previous=None, fetcher=lambda url: b"page", robots_allowed=lambda url: True)
+
+    offline = refresh.check_service(service, previous=first, fetcher=unreachable, robots_allowed=lambda url: True)
+    assert offline["status"] == "unreachable"
+    # The last known hash survives, so a later change is still detected.
+    assert offline["hashes"] == first["hashes"]
+
+    blocked = refresh.check_service(service, previous=None, fetcher=unreachable, robots_allowed=lambda url: False)
+    assert blocked["status"] == "not_checked"
+    assert blocked["last_checked"] is None
+
+
+def test_source_check_reports_partial_when_only_some_pages_are_read():
+    from app.services import refresh
+
+    service = loader.get_service("epassport")
+    broken = refresh.service_urls(service)[0]
+
+    def fetch(url):
+        if url == broken:
+            raise OSError("offline")
+        return b"page"
+
+    result = refresh.check_service(service, previous=None, fetcher=fetch, robots_allowed=lambda url: True)
+    assert result["status"] == "partial"
+    assert result["unreachable_urls"] == [broken]
+
+
+def test_pending_review_survives_a_later_unchanged_check():
+    from app.services import refresh
+
+    service = loader.get_service("epassport")
+    allow = lambda url: True  # noqa: E731
+    first = refresh.check_service(service, previous=None, fetcher=lambda url: b"old", robots_allowed=allow)
+    changed = refresh.check_service(service, previous=first, fetcher=lambda url: b"new", robots_allowed=allow)
+    later = refresh.check_service(service, previous=changed, fetcher=lambda url: b"new", robots_allowed=allow)
+    assert later["status"] == "unchanged"
+    assert later["pending_review"] is True
+
+
+def test_offline_catalog_copy_matches_the_live_guides():
+    """The site falls back to this file when the API is down."""
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[3] / "frontend" / "public" / "services" / "catalog.json"
+    offline = {item["service_id"]: item for item in json.loads(path.read_text(encoding="utf-8"))["services"]}
+    live = {item["service_id"]: item for item in client.get("/api/services").json()["services"]}
+    assert set(offline) == set(live)
+    for service_id, service in live.items():
+        for field in ("summary_bn", "summary_en", "source_url", "last_verified", "official_links", "tasks"):
+            assert offline[service_id][field] == service[field], (service_id, field)
+
+
+@pytest.mark.parametrize("service_id,event_bn,event_en", [
+    ("birth_registration", "জন্ম", "birth"),
+    ("death_registration", "মৃত্যু", "death"),
+])
+@pytest.mark.parametrize("task_id", ["correction", "reprint"])
+def test_corrections_and_reprints_go_to_the_registering_office(service_id, event_bn, event_en, task_id):
+    """Registrar General's FAQ: no other office can correct or reprint."""
+    tasks = client.get(f"/api/services/{service_id}").json()["tasks"]
+    task = next(item for item in tasks if item["id"] == task_id)
+    assert f"office where the {event_en} was registered" in " ".join(task["steps_en"])
+    assert f"যে অফিসে {event_bn} নিবন্ধন হয়েছিল" in " ".join(task["steps_bn"])
+    assert any("orgbdr.gov.bd" in link["url"] for link in task["official_links"])
+
+
+def test_nid_registration_starts_at_sixteen_and_says_why():
+    """Election Commission circular of 22 February 2026."""
+    url = "/api/services/nid/checklist"
+    body = {"task": "new_registration", "language": "en"}
+    assert client.post(url, json={**body, "answers": {"age": 16}}).status_code == 200
+    assert client.post(url, json={**body, "answers": {"age": 15}}).status_code in (400, 422)
+    task = client.get("/api/services/nid").json()["tasks"][0]
+    question = next(item for item in task["questions"] if item["field"] == "age")
+    assert "16" in question["min_note_en"] and "১৬" in question["min_note_bn"]
+    asked = client.post("/api/intake", json={"text": "new NID registration", "language": "en"}).json()
+    assert asked["questions"][0]["min_note_en"] == question["min_note_en"]
+
+
+def test_loader_rejects_a_minimum_note_in_one_language_only():
+    service = copy.deepcopy(loader.get_service("nid"))
+    del service["tasks"][0]["questions"][0]["min_note_bn"]
+    with pytest.raises(loader.ServiceContractError):
+        loader._validate_service(service, "nid")

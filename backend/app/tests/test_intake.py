@@ -60,6 +60,18 @@ def test_ambiguous_text_returns_service_options_instead_of_guessing():
     assert body["confidence"] == 0.0
 
 
+def test_ascii_service_terms_match_only_whole_words():
+    # "England"/"island" contain "land" but are not land-mutation requests.
+    assert engine.detect_service("My island home needs a passport") == "epassport"
+    assert engine.detect_service("Tell me about England") is None
+
+
+def test_ascii_task_terms_match_only_whole_words():
+    # "renewal" must not match the short "new" term used by another task.
+    assert engine._score_terms("renewal", ("new",)) == 0
+    assert engine._score_terms("renewal", ("renewal",)) == 1
+
+
 def test_service_without_task_returns_task_options():
     body = _intake("passport", "en").json()
     assert body["service_id"] == "epassport"

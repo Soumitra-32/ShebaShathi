@@ -8,12 +8,14 @@ fall back even though the verified list exists.
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from ..intake.engine import detect_service
 from ..services import loader
+from .relevance import topic_text
 
 REQUIREMENTS_FILE = Path(__file__).resolve().parents[3] / "data" / "requirements.json"
 
@@ -59,11 +61,34 @@ def _data() -> dict[str, Any] | None:
     return data
 
 
-def _is_payment_question(question: str) -> bool:
+# "Can I pay the passport fee at a bank?" names a place, not an amount.
+_PAY_PLACE_RE = re.compile(
+    r"\b(?:bank|banks|counter|branch|bkash|nagad|rocket|online|mobile banking|where)\b"
+    r"|ব্যাংক|কাউন্টার|বিকাশ|নগদ|রকেট|অনলাইন|কোথায়"
+)
+_PAY_VERB_RE = re.compile(r"\b(?:pay|pays|paid|paying|payable|payment|deposit)\b|পরিশোধ|দিতে|দেও|দে(?:\u09af|\u09df)|দেব|দিব|জমা")
+_MONEY_RE = re.compile(r"\b(?:fees?|money|taka|pay|payment)\b|ফি|টাকা")
+_AMOUNT_RE = re.compile(r"\bhow much\b|\bamount\b|\bwhat(?:'s| is| are) the\b.*\bfees?\b|কত")
+
+
+def asks_amount(question: str) -> bool:
+    """True when the question clearly asks how much, not how or where."""
+    return _AMOUNT_RE.search((question or "").casefold()) is not None
+
+
+def asks_where_to_pay(question: str) -> bool:
+    """True when the question asks about a place or method of payment."""
+    value = topic_text(question)
+    return bool(
+        _PAY_PLACE_RE.search(value) and _PAY_VERB_RE.search(value) and _MONEY_RE.search(value)
+    ) and not asks_amount(value)
+
+
+def is_payment_question(question: str) -> bool:
     value = (question or "").casefold()
     if any(term in value for term in _DOCUMENT_TERMS):
         return False
-    return any(term in value for term in _PAYMENT_TERMS)
+    return any(term in value for term in _PAYMENT_TERMS) or asks_where_to_pay(value)
 
 
 def _citation(service_name_bn: str, service_name_en: str, data: dict[str, Any],
@@ -120,7 +145,7 @@ def _format(service_name_bn: str, service_name_en: str, data: dict[str, Any],
 
 def answer(question: str, service_id: str | None = None, language: str = "bn") -> dict[str, Any] | None:
     """Return the published payment-channel list for e-Passport, or ``None``."""
-    if not _is_payment_question(question):
+    if not is_payment_question(question):
         return None
     resolved = service_id or detect_service(question)
     if resolved != "epassport":
