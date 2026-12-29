@@ -38,6 +38,28 @@ export interface MissingDetail {
   questionBn: string;
   questionEn: string;
   required: boolean;
+  /** Fixed answers; a free-text "হ্যাঁ" would otherwise be lost. */
+  options?: Array<{ value: string; labelBn: string; labelEn: string }>;
+}
+
+const UNKNOWN_ANSWER = /^(?:not known|unknown|don'?t know|জানা নেই|জানি না|অজানা)\.?$/i;
+
+const MONTHS_BN = [
+  "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+  "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
+];
+const MONTHS_EN = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** "2026-10-02" as "২ অক্টোবর ২০২৬" / "2 October 2026"; other text unchanged. */
+export function readableDate(value: string, language: Lang): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  const month = match ? Number(match[2]) - 1 : -1;
+  if (!match || month < 0 || month > 11) return value.trim();
+  const text = `${Number(match[3])} ${(language === "bn" ? MONTHS_BN : MONTHS_EN)[month]} ${match[1]}`;
+  return language === "bn" ? text.replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]) : text;
 }
 
 /** Minimum length below which a description is treated as too vague to draft from. */
@@ -94,13 +116,13 @@ export function findMissingDetails(form: ComplaintForm): MissingDetail[] {
   }
 
   if (description.length < VAGUE_DESCRIPTION_LENGTH) {
-    missing.push({
+    if (!details.service_requested?.trim()) missing.push({
       id: "service_requested",
       questionBn: "কোন সেবা বা কাজের জন্য গিয়েছিলেন?",
       questionEn: "Which service or work did you go for?",
       required: false,
     });
-    missing.push({
+    if (!details.expected_outcome?.trim()) missing.push({
       id: "expected_outcome",
       questionBn: "আপনি কী ফলাফল বা ব্যবস্থা চান?",
       questionEn: "What outcome or action do you want?",
@@ -123,6 +145,10 @@ export function findMissingDetails(form: ComplaintForm): MissingDetail[] {
         questionBn: "টাকাটি কেবল চাওয়া হয়েছিল, নাকি আপনি টাকা পরিশোধ করেছেন?",
         questionEn: "Was the money only requested, or did you actually pay it?",
         required: false,
+        options: [
+          { value: "requested_only", labelBn: "শুধু চাওয়া হয়েছিল", labelEn: "Only requested" },
+          { value: "paid", labelBn: "টাকা পরিশোধ করেছি", labelEn: "I paid it" },
+        ],
       });
     }
   }
@@ -136,12 +162,18 @@ export function findMissingDetails(form: ComplaintForm): MissingDetail[] {
         required: false,
       });
     }
+    // Nothing to ask when the form already has the reference number.
+    if (form.officialRef.trim()) return missing;
     if (!details.reference_available?.trim()) {
       missing.push({
         id: "reference_available",
         questionBn: "আবেদনের রেফারেন্স নম্বর আছে কি?",
         questionEn: "Do you have a reference number for the application?",
         required: false,
+        options: [
+          { value: "yes", labelBn: "হ্যাঁ", labelEn: "Yes" },
+          { value: "no", labelBn: "না", labelEn: "No" },
+        ],
       });
     } else if (details.reference_available.trim() === "yes" && !details.reference_number?.trim()) {
       missing.push({
@@ -176,7 +208,8 @@ export function findMissingDetails(form: ComplaintForm): MissingDetail[] {
 }
 
 function line(...parts: Array<string | undefined>): string {
-  return parts.filter((part) => part !== undefined && part !== "").join("\n");
+  // "" is a deliberate blank line; `undefined` is a line that does not apply.
+  return parts.filter((part) => part !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 /**
@@ -195,7 +228,7 @@ export function buildDraft(
   const details = form.details ?? {};
   const placeholders: string[] = [];
 
-  const date = form.incidentDate.trim();
+  const date = readableDate(form.incidentDate, language);
   const location = form.location.trim();
   const description = form.description.trim();
   const officialRef = form.officialRef.trim();
@@ -234,8 +267,8 @@ export function buildDraft(
       "Description of what happened:",
       descriptionText,
       "",
-      buildEnglishDetails(details, form.category),
-      attachmentNames.length ? `Attached documents (kept with this draft): ${attachmentNames.join(", ")}` : undefined,
+      buildEnglishDetails(details, form.category, officialRef) || undefined,
+      attachmentNames.length ? `Documents to attach: ${attachmentNames.join(", ")}` : undefined,
       attachmentTexts.length
         ? `Text read from the attached documents (check it before sending):\n${attachmentTexts
             .map((attachment) => `- ${attachment.name}: ${attachment.text}`)
@@ -267,8 +300,8 @@ export function buildDraft(
       "ঘটনার বিবরণ:",
       descriptionText,
       "",
-      buildBengaliDetails(details, form.category),
-      attachmentNames.length ? `সংযুক্ত নথি (খসড়ার সঙ্গে রাখা): ${attachmentNames.join(", ")}` : undefined,
+      buildBengaliDetails(details, form.category, officialRef) || undefined,
+      attachmentNames.length ? `যে নথি সংযুক্ত করা হবে: ${attachmentNames.join(", ")}` : undefined,
       attachmentTexts.length
         ? `সংযুক্ত নথি থেকে পড়া লেখা (পাঠানোর আগে যাচাই করুন):\n${attachmentTexts
             .map((attachment) => `- ${attachment.name}: ${attachment.text}`)
@@ -292,30 +325,40 @@ export function buildDraft(
   return { subject, body, disclaimer, portalUrl: PORTAL_URL, placeholders };
 }
 
-function buildBengaliDetails(details: Record<string, string>, category: ComplaintCategory): string {
+/** "500" needs its unit; "৫০০ টাকা" and "not known" are kept as written. */
+function amountText(value: string, unit: string): string {
+  const amount = value.trim();
+  return /^[\d০-৯][\d০-৯,.\s]*$/.test(amount) ? `${amount} ${unit}` : amount;
+}
+
+function buildBengaliDetails(details: Record<string, string>, category: ComplaintCategory, officialRef: string): string {
   const parts: string[] = [];
   if (details.service_requested?.trim()) {
-    parts.push(`আমি ${details.service_requested.trim()} জন্য গিয়েছিলেন।`);
+    parts.push(`যে সেবা বা কাজের জন্য গিয়েছিলাম: ${details.service_requested.trim()}`);
   }
   if (details.expected_outcome?.trim()) {
     parts.push(`আমার প্রত্যাশা ছিল: ${details.expected_outcome.trim()}`);
   }
   if (category === "bribe_demand") {
     if (details.amount_demanded?.trim()) {
-      parts.push(`উক্ত অফিসে আমার কাছ থেকে ${details.amount_demanded.trim()} টাকা চাওয়া হয়েছিল।`);
+      parts.push(UNKNOWN_ANSWER.test(details.amount_demanded.trim())
+        ? "কত টাকা চাওয়া হয়েছিল, তা আমার জানা নেই।"
+        : `আমার কাছে চাওয়া টাকার পরিমাণ: ${amountText(details.amount_demanded, "টাকা")}`);
     }
     if (details.payment_status?.trim()) {
       const status = details.payment_status.trim();
-      if (status === "paid") parts.push("আমি উক্ত অঙ্কের টাকা পরিশোধ করেছি।");
+      if (status === "paid") parts.push("আমি টাকাটি পরিশোধ করেছি।");
       else if (status === "requested_only") parts.push("টাকাটি কেবল চাওয়া হয়েছিল, আমি তা পরিশোধ করিনি।");
       else parts.push(`টাকার বিষয়ে আমার তথ্য: ${status}`);
     }
   }
   if (category === "delay") {
     if (details.application_date?.trim()) {
-      parts.push(`আবেদনটি ${details.application_date.trim()} তারিখে জমা দেওয়া হয়েছিল।`);
+      parts.push(`আবেদন জমা দেওয়ার সময়: ${readableDate(details.application_date, "bn")}`);
     }
-    if (details.reference_available?.trim() === "yes" && details.reference_number?.trim()) {
+    if (officialRef) {
+      // Already on its own line in the letter.
+    } else if (details.reference_available?.trim() === "yes" && details.reference_number?.trim()) {
       parts.push(`রেফারেন্স নম্বর: ${details.reference_number.trim()}`);
     } else if (details.reference_available?.trim() === "no") {
       parts.push("রেফারেন্স নম্বর আমার কাছে নেই।");
@@ -335,7 +378,7 @@ function buildBengaliDetails(details: Record<string, string>, category: Complain
   return parts.join("\n");
 }
 
-function buildEnglishDetails(details: Record<string, string>, category: ComplaintCategory): string {
+function buildEnglishDetails(details: Record<string, string>, category: ComplaintCategory, officialRef: string): string {
   const parts: string[] = [];
   if (details.service_requested?.trim()) {
     parts.push(`I went to the office for: ${details.service_requested.trim()}`);
@@ -345,20 +388,24 @@ function buildEnglishDetails(details: Record<string, string>, category: Complain
   }
   if (category === "bribe_demand") {
     if (details.amount_demanded?.trim()) {
-      parts.push(`An amount of ${details.amount_demanded.trim()} was asked from me at that office.`);
+      parts.push(UNKNOWN_ANSWER.test(details.amount_demanded.trim())
+        ? "I do not know the exact amount that was asked for."
+        : `Amount asked from me: ${amountText(details.amount_demanded, "taka")}`);
     }
     if (details.payment_status?.trim()) {
       const status = details.payment_status.trim();
-      if (status === "paid") parts.push("I paid that amount.");
+      if (status === "paid") parts.push("I paid the money.");
       else if (status === "requested_only") parts.push("The money was only requested; I did not pay it.");
       else parts.push(`About the money: ${status}`);
     }
   }
   if (category === "delay") {
     if (details.application_date?.trim()) {
-      parts.push(`I submitted the application on ${details.application_date.trim()}.`);
+      parts.push(`When I submitted the application: ${readableDate(details.application_date, "en")}`);
     }
-    if (details.reference_available?.trim() === "yes" && details.reference_number?.trim()) {
+    if (officialRef) {
+      // Already on its own line in the letter.
+    } else if (details.reference_available?.trim() === "yes" && details.reference_number?.trim()) {
       parts.push(`Reference number: ${details.reference_number.trim()}`);
     } else if (details.reference_available?.trim() === "no") {
       parts.push("I do not have a reference number.");

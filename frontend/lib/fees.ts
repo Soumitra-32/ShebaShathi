@@ -127,23 +127,32 @@ export function defaultSelection(service: FeeService): Record<string, string> {
 /**
  * Keep only the parameters that apply to the current selection and fill in
  * defaults for newly visible parameters.
+ *
+ * A default can make another parameter apply (choosing "learner" asks for the
+ * number of categories), so this repeats until nothing changes. An option the
+ * newly shown parameter does not offer is replaced by its first one.
  */
 export function resolveSelection(
   service: FeeService,
   raw: Record<string, string>
 ): Record<string, string> {
-  const selection: Record<string, string> = {};
-  for (const parameter of visibleParameters(service, raw)) {
-    const value = raw[parameter.id];
-    if (value !== undefined && value !== "") {
-      selection[parameter.id] = value;
-      continue;
+  let selection: Record<string, string> = {};
+  for (let round = 0; round <= service.parameters.length; round += 1) {
+    const next: Record<string, string> = {};
+    for (const parameter of visibleParameters(service, round === 0 ? raw : selection)) {
+      const value = raw[parameter.id];
+      if (parameter.type === "select" && parameter.options?.length) {
+        next[parameter.id] = parameter.options.some((option) => option.value === value)
+          ? value
+          : parameter.options[0].value;
+      } else if (value !== undefined && value !== "") {
+        next[parameter.id] = value;
+      } else if (parameter.type === "number" && typeof parameter.default === "number") {
+        next[parameter.id] = String(parameter.default);
+      }
     }
-    if (parameter.type === "select" && parameter.options?.length) {
-      selection[parameter.id] = parameter.options[0].value;
-    } else if (parameter.type === "number" && typeof parameter.default === "number") {
-      selection[parameter.id] = String(parameter.default);
-    }
+    if (JSON.stringify(next) === JSON.stringify(selection)) break;
+    selection = next;
   }
   return selection;
 }

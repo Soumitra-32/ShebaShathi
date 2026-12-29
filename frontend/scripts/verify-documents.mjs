@@ -494,4 +494,7 @@ async function run() {
 run().catch((error) => {
   console.error("[documents] error:", error);
   process.exitCode = 1;
+}).finally(() => {
+  // A closed browser can leave its pipes open and keep Node running.
+  setTimeout(() => process.exit(), 500);
 });

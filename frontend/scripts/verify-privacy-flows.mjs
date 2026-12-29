@@ -108,8 +108,21 @@ async function openPage(debugPort, url) {
   return { target, session: await connect(target.webSocketDebuggerUrl) };
 }
 
+/** While a page is being replaced there is nothing to evaluate in yet. */
+async function sendWhenReady(session, params) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await session.send("Runtime.evaluate", params);
+    } catch (error) {
+      // The expression never ran, so sending it again cannot repeat an action.
+      if (attempt >= 40 || !String(error?.message).includes("Cannot find default execution context")) throw error;
+      await sleep(250);
+    }
+  }
+}
+
 async function evaluate(session, expression) {
-  const result = await session.send("Runtime.evaluate", {
+  const result = await sendWhenReady(session, {
     expression,
     awaitPromise: true,
     returnByValue: true,
@@ -261,8 +274,8 @@ async function run() {
       if (consoleErrors.length === 0) pass("complaint workflow logged no console errors");
       else notes.push(`complaint workflow console errors: ${consoleErrors.slice(0, 3).join(" | ")}`);
 
-      // Missing-information detection: an empty description must trigger the
-      // contextual follow-up questions instead of a draft.
+      // An empty description must block the draft with one note; the form does
+      // not ask for the same fact a second time.
       await evaluate(
         session,
         `(() => {
@@ -274,9 +287,10 @@ async function run() {
           return true;
         })()`
       );
-      const asked = await waitForText(session, "কী ঘটেছিল, বিস্তারিত লিখুন বা কণ্ঠে বলুন।", 15000);
-      if (asked) pass("missing details trigger contextual follow-up questions");
-      else fail("the follow-up questions did not appear for the missing description");
+      const noted = await waitForText(session, "প্রয়োজনীয় ঘরগুলো পূরণ করুন: ঘটনার তারিখ, স্থান/অফিস ও বিবরণ (মাইক্রোফোন দিয়েও বলতে পারেন)।", 15000);
+      const stillDrafted = await evaluate(session, "!!document.querySelector('#draft-body')");
+      if (noted && !stillDrafted) pass("a missing description blocks the draft and says what is required");
+      else fail("a missing description did not block the draft with a note");
     }
 
     // ---- Flow B: document comparison ------------------------------------
@@ -419,4 +433,7 @@ async function run() {
 run().catch((error) => {
   console.error("[privacy] error:", error);
   process.exitCode = 1;
+}).finally(() => {
+  // A closed browser can leave its pipes open and keep Node running.
+  setTimeout(() => process.exit(), 500);
 });

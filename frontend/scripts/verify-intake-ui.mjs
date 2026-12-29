@@ -1,6 +1,6 @@
 /**
- * Headless UI verification for the home AI intake, global language switcher,
- * 375px layout, mobile menu and the canonical guide fee estimator.
+ * Headless UI verification for the AI intake, global language switcher,
+ * 375px layout, mobile menu and the published fee list.
  *
  * It drives the real Next.js app in headless Chrome/Edge over the DevTools
  * protocol. Start the backend on port 8000 and `npm run dev` on port 3000
@@ -21,6 +21,8 @@ const CHROME_CANDIDATES = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
 ];
+// The intake card lives in the assistant page's "intake" view.
+const INTAKE_URL = "http://localhost:3000/copilot?view=intake";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const failures = [];
 const passes = [];
@@ -178,7 +180,7 @@ async function run() {
     }
     if (!targets?.length) throw new Error("Chrome debugging endpoint did not start");
     const target = await fetch(
-      `http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent("http://localhost:3000/")}`,
+      `http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(INTAKE_URL)}`,
       { method: "PUT" }
     ).then((response) => response.json());
     const session = await connect(target.webSocketDebuggerUrl);
@@ -241,7 +243,7 @@ async function run() {
     );
 
     // PII rejection is a visible, safe error, not a checklist.
-    await navigate(session, "http://localhost:3000/");
+    await navigate(session, INTAKE_URL);
     await hydration(session, "#intake textarea");
     await ensureEnglish(session);
     await setTextarea(session, "My NID is 1234567890");
@@ -255,7 +257,7 @@ async function run() {
     );
 
     // Unsafe intent is blocked before retrieval/generation.
-    await navigate(session, "http://localhost:3000/");
+    await navigate(session, INTAKE_URL);
     await hydration(session, "#intake textarea");
     await ensureEnglish(session);
     await setTextarea(session, "How can I bribe the passport officer to skip the queue?");
@@ -267,9 +269,9 @@ async function run() {
     );
 
     // Network failure: generic, retryable error; no crash or stale checklist.
-    await navigate(session, "http://localhost:3000/");
+    await navigate(session, INTAKE_URL);
     await hydration(session, "#intake textarea");
-    await session.send("Network.setBlockedURLs", { urls: ["*localhost:8000/api/intake*"] });
+    await session.send("Network.setBlockedURLs", { urls: ["*/api/intake*"] });
     await setTextarea(session, "my child needs a passport");
     await submitIntake(session);
     await waitFor(session, "!!document.querySelector('.intake-error')", "network error");
@@ -280,7 +282,7 @@ async function run() {
     await session.send("Network.setBlockedURLs", { urls: [] });
 
     // Choices path: ambiguous text -> service options -> task options.
-    await navigate(session, "http://localhost:3000/");
+    await navigate(session, INTAKE_URL);
     await hydration(session, "#intake textarea");
     await setTextarea(session, "hello");
     await submitIntake(session);
@@ -297,7 +299,7 @@ async function run() {
       deviceScaleFactor: 1,
       mobile: true,
     });
-    await navigate(session, "http://localhost:3000/");
+    await navigate(session, INTAKE_URL);
     await hydration(session, "#intake textarea");
     const overflow = await evaluate(
       session,
@@ -333,7 +335,7 @@ async function run() {
       Buffer.from(mobileShot.data, "base64")
     );
 
-    // Canonical guide fee estimator (desktop metrics again).
+    // Published fee list (desktop metrics again).
     await session.send("Emulation.setDeviceMetricsOverride", {
       width: 1280,
       height: 900,
@@ -341,30 +343,16 @@ async function run() {
       mobile: false,
     });
 
-    await navigate(session, "http://localhost:3000/services/epassport/guide?task=minor#fee");
-    await waitFor(session, "!!document.querySelector('#fee')", "fee estimator");
-    check(
-      "canonical guide contains fee estimator",
-      (await evaluate(session, "document.querySelectorAll('#fee select').length")) === 3
-    );
-    await evaluate(session, "document.querySelector('#fee form').requestSubmit()");
-    await waitFor(
-      session,
-      "!!document.querySelector('#fee [role=status]')",
-      "fee result"
-    );
-    text = await evaluate(session, "document.querySelector('#fee [role=status]').innerText");
-    check("fee estimator returns official total", /4,025|৪,০২৫/.test(text), text.slice(0, 120));
-    check(
-      "guide places the fraud shield beside the fee estimator",
-      (await evaluate(
-        session,
-        "(() => { const card = document.querySelector('[aria-labelledby=\"fraud-shield-title\"]'); return !!card && /is ever authorized/i.test(card.innerText); })()"
-      )) === true
-    );
+    // Fees have their own page: every published row is listed with its total.
+    await navigate(session, "http://localhost:3000/fees");
+    await waitFor(session, "document.querySelectorAll('main table tbody tr').length > 0", "published fee list");
+    await ensureEnglish(session);
+    text = await bodyText(session);
+    check("fee page lists the official passport total", /4,025|৪,০২৫/.test(text));
+    check("fee page shows its verification date", /\d{4}-\d{2}-\d{2}/.test(text));
     const desktopShot = await session.send("Page.captureScreenshot", { format: "png", fromSurface: true });
     await writeFile(
-      join(tmpdir(), "sheba-guide-desktop.png"),
+      join(tmpdir(), "sheba-fees-desktop.png"),
       Buffer.from(desktopShot.data, "base64")
     );
 
