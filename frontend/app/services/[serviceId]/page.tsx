@@ -6,35 +6,20 @@ import { useParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
-  CarFront,
   CheckCircle2,
-  Clock3,
-  Fingerprint,
-  HeartPulse,
-  Landmark,
-  MapPinned,
   Printer,
   ShieldCheck,
-  UserRound,
 } from "lucide-react";
 import { useLanguage } from "../../../lib/language";
 import {
   getService,
-  reviewCopy,
-  sourceCheckCopy,
-  ReviewStatus,
+  ApiError,
   ServiceDetail,
   ServiceTaskDocument,
 } from "../../../lib/api";
-
-const serviceIcons: Record<string, typeof Fingerprint> = {
-  epassport: Fingerprint,
-  birth_registration: UserRound,
-  nid: Landmark,
-  driving_licence: CarFront,
-  death_registration: HeartPulse,
-  land_mutation: MapPinned,
-};
+import { serviceIcon, serviceTone } from "../../../components/service-icons";
+import { VerificationBadges, VerificationDates } from "../../../components/verification-status";
+import { describeSourceCheck } from "../../../lib/verification";
 
 function documentsFor(service: ServiceDetail): ServiceTaskDocument[] {
   const seen = new Map<string, ServiceTaskDocument>();
@@ -66,7 +51,7 @@ export default function ServiceOverviewPage() {
         const data = await getService(serviceId);
         if (active) setService(data);
       } catch (reason) {
-        if (active) setError(reason instanceof Error && /not available|not found/i.test(reason.message) ? notFoundMessage : loadError);
+        if (active) setError(reason instanceof ApiError && reason.status === 404 ? notFoundMessage : loadError);
       } finally {
         if (active) setLoading(false);
       }
@@ -74,99 +59,99 @@ export default function ServiceOverviewPage() {
     return () => { active = false; };
   }, [serviceId, notFoundMessage, loadError]);
 
+  const count = (value: number) => value.toLocaleString(currentLang === "bn" ? "bn-BD" : "en-GB");
   const documents = useMemo(() => service ? documentsFor(service) : [], [service]);
-  const sourceStatus = (service?.source_check_status ?? "not_checked") as keyof typeof sourceCheckCopy["en"];
-  const ServiceIcon = serviceIcons[serviceId] ?? Landmark;
+  const ServiceIcon = serviceIcon(serviceId);
 
-  return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-10">
-    <div className="mx-auto max-w-4xl">
+  return <main className="page">
+    <div>
       <div className="mb-6 print:hidden">
-        <Link href="/services" className="text-sm font-medium text-indigo-800 underline">{t("service_overview.back")}</Link>
+        <Link href="/services" className="text-sm font-medium text-emerald-800 hover:text-emerald-950 underline">{t("service_overview.back")}</Link>
       </div>
 
       {loading && <p role="status" className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500 print:hidden">{t("service_overview.loading")}</p>}
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800 print:hidden">{error}</p>}
 
-      {service && <article className="space-y-6">
-        <header className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 print:hidden">
+      {service && <article className="grid items-start print:block gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-8">
+        <header className="print:hidden lg:col-span-2">
           <div className="flex items-start gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><ServiceIcon size={28} aria-hidden="true" /></span>
+            <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${serviceTone(serviceId)}`}><ServiceIcon size={28} aria-hidden="true" /></span>
             <div className="min-w-0">
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900">{currentLang === "bn" ? service.service_name_bn : service.service_name_en}</h1>
-              <p className="mt-1 text-sm text-slate-500">{t("service_overview.authority")}: {currentLang === "bn" ? service.authority_bn : service.authority_en}</p>
+              <h1 className="text-[clamp(1.8rem,3.4vw,2.5rem)] font-bold leading-snug text-brand-900">{currentLang === "bn" ? service.service_name_bn : service.service_name_en}</h1>
+              <p className="mt-1 text-slate-600">{t("service_overview.authority")}: {currentLang === "bn" ? service.authority_bn : service.authority_en}</p>
             </div>
           </div>
-          <p className="mt-4 leading-7 text-slate-700">{currentLang === "bn" ? service.summary_bn : service.summary_en}</p>
+          <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-700">{currentLang === "bn" ? service.summary_bn : service.summary_en}</p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-            <span className={`inline-flex rounded-full px-3 py-1 font-semibold ${service.review_status === "stale" ? "bg-red-100 text-red-800" : service.review_status === "due_soon" ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800"}`}>{reviewCopy[currentLang as "bn" | "en"][(service.review_status ?? "unknown") as ReviewStatus]}</span>
-            <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ${sourceStatus === "changed" ? "bg-amber-100 text-amber-900" : sourceStatus === "unreachable" || sourceStatus === "partial" ? "bg-slate-100 text-slate-700" : "bg-sky-50 text-sky-800"}`}>
-              <Clock3 size={13} aria-hidden="true" />
-              {sourceCheckCopy[currentLang as "bn" | "en"][sourceStatus]}
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-slate-500">
-            {t("service_overview.verified")}: {service.last_verified} · {t("service_overview.lastChecked")}: {service.last_checked ? new Date(service.last_checked).toLocaleString(currentLang === "bn" ? "bn-BD" : "en-GB") : "—"} · {t("service_overview.daily")}
-          </p>
-          {sourceStatus === "changed" && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{t("service_overview.changeDetected")}</p>}
-          <p className="mt-2 text-xs text-slate-500">{t("service_overview.sourceCheck")}: <a className="underline" href={service.source_url} target="_blank" rel="noopener noreferrer">{service.source_url}</a></p>
-          {service.offline_fallback && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{t("service_overview.offline")}</p>}
-
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50">
-              <Printer size={17} aria-hidden="true" />{t("service_overview.printFull")}
-            </button>
-            <Link href="/fees" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 font-semibold text-emerald-900 hover:bg-emerald-100">
-              {t("service_overview.feesLink")}<ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-          <p className="mt-2 text-xs text-slate-500">{t("service_overview.feesNote")}</p>
         </header>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 print:hidden">
+        <div className="min-w-0 space-y-8 print:hidden">
+        <section>
           <h2 className="text-xl font-bold text-slate-900">{t("service_overview.tasks")}</h2>
-          <p className="mt-1 text-sm text-slate-600">{t("service_overview.tasksIntro")}</p>
-          <ol className="mt-4 space-y-3">
-            {service.tasks.map((task, index) => <li key={task.id}>
-              <Link href={`/services/${service.service_id}/guide?task=${encodeURIComponent(task.id)}`} className="group flex w-full items-center justify-between gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-emerald-400 hover:bg-emerald-50/50">
+          <p className="mt-1 text-slate-600">{t("service_overview.tasksIntro")}</p>
+          <ol className="card-modern mt-4 divide-y divide-slate-200 overflow-hidden">
+            {service.tasks.map((task) => <li key={task.id}>
+              <Link href={`/services/${service.service_id}/guide?task=${encodeURIComponent(task.id)}`} className="group flex w-full items-center justify-between gap-4 p-4 transition-colors duration-150 hover:bg-emerald-50 focus-visible:!-outline-offset-4 sm:p-5">
                 <span className="flex min-w-0 items-start gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-sm font-bold text-slate-700 group-hover:bg-emerald-700 group-hover:text-white">{index + 1}</span>
-                  <span className="min-w-0">
-                    <span className="block font-semibold text-slate-900">{currentLang === "bn" ? task.label_bn : task.label_en}</span>
-                    <span className="mt-1 block text-xs text-slate-500">
-                      {(currentLang === "bn" ? task.steps_bn : task.steps_en).length} {t("service_overview.phases")} · {(task.documents ?? []).length} {t("service_overview.documents")}
+                                    <span className="min-w-0">
+                    <span className="block text-lg font-semibold leading-7 text-slate-900">{currentLang === "bn" ? task.label_bn : task.label_en}</span>
+                    <span className="mt-0.5 block text-sm text-slate-600">
+                      {t("service_overview.taskCounts", {
+                        steps: count((currentLang === "bn" ? task.steps_bn : task.steps_en).length),
+                        documents: count((task.documents ?? []).length),
+                      })}
                     </span>
                   </span>
                 </span>
-                <span className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg bg-indigo-700 px-3 text-sm font-medium text-white group-hover:bg-indigo-800">{t("service_overview.choose")}<ArrowRight size={15} aria-hidden="true" /></span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-brand-700"><span className="hidden sm:inline">{t("service_overview.choose")}</span><ArrowRight size={18} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" /></span>
               </Link>
             </li>)}
           </ol>
         </section>
 
-        {documents.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 print:hidden">
-          <h2 className="text-lg font-bold text-slate-900">{t("service_overview.documents")}</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {documents.map(doc => <li key={doc.id} className="rounded-lg border border-slate-200 p-3 text-sm">
-              <span className="flex items-start gap-2 font-medium text-slate-800"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" />{currentLang === "bn" ? doc.label_bn : doc.label_en}</span>
-              <span className="mt-1 block text-xs text-slate-500">{doc.conditional ? t("service_guide.optional") : t("service_guide.required")}</span>
+        {documents.length > 0 && <section>
+          <h2 className="text-xl font-bold text-slate-900">{t("service_overview.documents")}</h2>
+          <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+            {documents.map(doc => <li key={doc.id} className="border-b border-slate-200 py-3">
+              <span className="flex items-start gap-2 font-medium text-slate-800"><CheckCircle2 size={18} className="mt-1 shrink-0 text-emerald-700" aria-hidden="true" />{currentLang === "bn" ? doc.label_bn : doc.label_en}</span>
+              <span className="ml-[26px] block text-sm text-slate-600">{doc.conditional ? t("service_guide.optional") : t("service_guide.required")}</span>
             </li>)}
           </ul>
         </section>}
 
-        {service.official_links.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 print:hidden">
-          <h2 className="text-lg font-bold text-slate-900">{t("service_overview.official")}</h2>
-          <ul className="mt-3 space-y-2">{service.official_links.map(link => <li key={link.url}>
-            <a className="text-indigo-800 underline" href={link.url} target="_blank" rel="noopener noreferrer">{currentLang === "bn" ? link.label_bn : link.label_en}</a>
-          </li>)}</ul>
-        </section>}
-
-        <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900 print:hidden">
+        <section className="border-t border-slate-200 pt-5 text-sm text-slate-600">
           <p className="flex items-start gap-2"><ShieldCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{t("service_overview.privacy")}</p>
           <p className="mt-2">{t("service_overview.boundary")}</p>
         </section>
 
-        <p className="mt-6 text-xs text-slate-500 print:hidden">{t("service_overview.disclaimer")}</p>
+        </div>
+
+        <aside className="card-modern p-5 print:hidden lg:sticky lg:top-24">
+          <div><VerificationBadges service={service} /></div>
+          <div className="mt-2"><VerificationDates service={service} /></div>
+          {describeSourceCheck(service, currentLang).needsReview && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{t("service_overview.changeDetected")}</p>}
+          <p className="mt-2 text-sm text-slate-600 [overflow-wrap:anywhere]">{t("service_overview.sourceCheck")}: <a className="underline" href={service.source_url} target="_blank" rel="noopener noreferrer">{service.source_url}</a></p>
+          {service.offline_fallback && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{t("service_overview.offline")}</p>}
+
+          <div className="mt-5 grid gap-2">
+            <button type="button" onClick={() => window.print()} className="btn-secondary">
+              <Printer size={17} aria-hidden="true" />{t("service_overview.printFull")}
+            </button>
+            <Link href="/fees" className="btn-secondary">
+              {t("service_overview.feesLink")}<ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <p className="mt-2 text-sm text-slate-600">{t("service_overview.feesNote")}</p>
+        {service.official_links.length > 0 && <section className="mt-6 border-t border-slate-200 pt-5">
+          <h2 className="font-bold text-slate-900">{t("service_overview.official")}</h2>
+          <ul className="mt-3 space-y-2">{service.official_links.map(link => <li key={link.url}>
+            <a className="text-emerald-800 underline hover:text-emerald-950 font-medium" href={link.url} target="_blank" rel="noopener noreferrer">{currentLang === "bn" ? link.label_bn : link.label_en}</a>
+          </li>)}</ul>
+        </section>}
+
+        </aside>
+
+        <p className="max-w-prose text-sm text-slate-600 print:hidden lg:col-span-2">{t("service_overview.disclaimer")}</p>
 
         {/* Printable full-service guide: every task, phase and potential document. */}
         <section id="print-service-guide" className="print-doc">

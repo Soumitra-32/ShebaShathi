@@ -19,12 +19,14 @@ import {
 import { extractDocumentText } from "../../lib/local/extract";
 import {
   LocalSpeechRecorder,
+  MAX_RECORDING_MS,
   SpeechError,
   isSpeechModelInstalled,
   isSpeechSupported,
   transcribeLocally,
 } from "../../lib/local/speech";
-import { Mic, MicOff, StopCircle, AlertCircle, Loader2 } from "lucide-react";
+import { Mic, StopCircle, AlertCircle, Loader2 } from "lucide-react";
+import { localIsoDate } from "../../lib/dates";
 import { useLanguage } from "../../lib/language";
 
 type Lang = "bn" | "en";
@@ -41,7 +43,7 @@ const copy = {
     date: "ঘটনার তারিখ",
     location: "স্থান / অফিস",
     category: "ঘটনার ধরন",
-    reference: "রেফারেন্স নম্বর (ঐচ্ছিক)",
+    reference: "রেফারেন্স নম্বর",
     description: "ঘটনার বিবরণ",
     required: "আবশ্যক",
     optional: "ঐচ্ছিক",
@@ -51,11 +53,12 @@ const copy = {
       "এই ব্রাউজারে স্থানীয় ভয়েস রেকর্ডিং চালু করা যায়নি। নিচের ঘরে হাতে লিখতে পারেন—আপনার অডিও কোথাও পাঠানো হচ্ছে না।",
     micPermission: "মাইক্রোফোন ব্যবহারের অনুমতি পাওয়া যায়নি। ব্রাউজারের সেটিংসে অনুমতি দিন বা হাতে লিখুন।",
     micModelMissing:
-      "ভয়েস মডেলের ফাইলগুলো এই ডিপ্লয়ে নেই। প্রজেক্টের ফোল্ডারে একবার `npm run fetch-models` চালিয়ে (প্রায় ৭৬ MB ডাউনলোড) সাইটটি আবার ডিপ্লয়/রিস্টার্ট করুন; ততক্ষণ হাতে লিখুন।",
+      "এই সাইটে এখন কণ্ঠে লেখার সুবিধা চালু নেই। অনুগ্রহ করে হাতে লিখুন।",
     micNoSpeech: "কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন বা হাতে লিখুন।",
     micFailed: "কণ্ঠের লেখা পাওয়া যায়নি। আবার চেষ্টা করুন বা হাতে লিখুন।",
     micLoading: "স্থানীয় মডেল প্রস্তুত হচ্ছে…",
     micRecording: "রেকর্ডিং চলছে—বলা শুরু করুন।",
+    micRemaining: "স্বয়ংক্রিয়ভাবে থামার আগে {seconds} সেকেন্ড বাকি।",
     micTranscribing: "লেখা চিহ্নিত করা হচ্ছে…",
     micTranscript: "চেনা লেখা",
     micUse: "বিবরণে যোগ করুন",
@@ -65,6 +68,7 @@ const copy = {
       "শুধু প্রয়োজনীয় নথি সংযুক্ত করুন—বাড়তি ব্যক্তিগত তথ্য এড়িয়ে চলুন। ফাইলগুলো আপলোড হয় না, শুধু আপনার ব্রাউজারেই পড়া হয়।",
     addFile: "ফাইল যোগ করুন",
     removeFile: "সরান",
+    image: "ছবি",
     reading: "ফাইল পড়া হচ্ছে…",
     fileTooLarge: "ফাইলটি বেশি বড় (সর্বোচ্চ ১০ এমবি)।",
     fileUnsupported: "এই ধরনের ফাইল গ্রহণ করা হয় না (শুধু ছবি বা PDF)।",
@@ -102,7 +106,7 @@ const copy = {
     date: "Incident date",
     location: "Place / office",
     category: "Type of incident",
-    reference: "Reference number (optional)",
+    reference: "Reference number",
     description: "Description of the incident",
     required: "required",
     optional: "optional",
@@ -112,11 +116,12 @@ const copy = {
       "This browser cannot record audio locally. Type the details below instead—your audio is never uploaded.",
     micPermission: "Microphone permission was denied. Allow it in the browser settings or type the details.",
     micModelMissing:
-      "The voice model files are not part of this deployment. Run `npm run fetch-models` once in the project folder (~76 MB download) and redeploy or restart the site; type the details until then.",
+      "Voice input is not available on this site right now. Please type the details instead.",
     micNoSpeech: "No speech was recognised. Try again or type the details.",
     micFailed: "The speech could not be transcribed. Try again or type the details.",
     micLoading: "Preparing the local model…",
     micRecording: "Recording—start speaking.",
+    micRemaining: "{seconds} seconds left before it stops automatically.",
     micTranscribing: "Transcribing…",
     micTranscript: "Recognised text",
     micUse: "Add to the description",
@@ -126,6 +131,7 @@ const copy = {
       "Attach only what is needed and avoid unnecessary personal information. Files are never uploaded; they are read inside your browser.",
     addFile: "Add a file",
     removeFile: "Remove",
+    image: "Image",
     reading: "Reading the file…",
     fileTooLarge: "The file is too large (10 MB maximum).",
     fileUnsupported: "This file type is not accepted (images and PDF only).",
@@ -206,6 +212,7 @@ export default function GRSPage() {
 
   const [micStatus, setMicStatus] = useState<"idle" | "loading" | "recording" | "transcribing" | "error">("idle");
   const [micError, setMicError] = useState("");
+  const [micRemaining, setMicRemaining] = useState(MAX_RECORDING_MS);
   const [transcript, setTranscript] = useState("");
   const recorderRef = useRef<LocalSpeechRecorder | null>(null);
 
@@ -221,9 +228,23 @@ export default function GRSPage() {
   useEffect(() => {
     return () => {
       recorderRef.current?.cancel();
+      recorderRef.current = null;
       for (const attachment of attachmentsRef.current) releasePreviewUrl(attachment.previewUrl);
     };
   }, []);
+
+  // Show the remaining recording time while the microphone is open; the
+  // recorder itself stops at the cap even if this view unmounts.
+  useEffect(() => {
+    if (micStatus !== "recording") return;
+    const update = () => {
+      const recorder = recorderRef.current;
+      setMicRemaining(recorder ? recorder.remainingMs() : MAX_RECORDING_MS);
+    };
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [micStatus]);
 
   const rejectionMessage = (reason: string): string => {
     const map: Record<string, string> = {
@@ -303,6 +324,32 @@ export default function GRSPage() {
     );
   };
 
+  // `recorderRef` names the recording in progress. Clearing the form or leaving
+  // the page clears it, so work that finishes afterwards must be thrown away.
+  const stopRecording = async () => {
+    const recorder = recorderRef.current;
+    if (!recorder) return;
+    try {
+      setMicStatus("transcribing");
+      const samples = await recorder.stop();
+      const text = await transcribeLocally(samples, { language: lang === "bn" ? "bn" : "en" });
+      if (recorderRef.current !== recorder) return;
+      setTranscript(text);
+      setMicError("");
+    } catch (error) {
+      if (recorderRef.current !== recorder) return;
+      setMicStatus("error");
+      setMicError(
+        error instanceof SpeechError && error.code === "no_speech" ? t.micNoSpeech : t.micFailed
+      );
+    } finally {
+      if (recorderRef.current === recorder) {
+        recorderRef.current = null;
+        setMicStatus((current) => (current === "error" ? current : "idle"));
+      }
+    }
+  };
+
   const startRecording = async () => {
     setMicError("");
     setTranscript("");
@@ -319,9 +366,15 @@ export default function GRSPage() {
     recorderRef.current = recorder;
     try {
       setMicStatus("loading");
-      await recorder.start();
+      await recorder.start({ onLimitReached: () => void stopRecording() });
+      if (recorderRef.current !== recorder) {
+        // The permission prompt was answered after the form was cleared or left.
+        recorder.cancel();
+        return;
+      }
       setMicStatus("recording");
     } catch (error) {
+      if (recorderRef.current !== recorder) return;
       setMicStatus("error");
       recorderRef.current = null;
       if (error instanceof SpeechError) {
@@ -335,26 +388,6 @@ export default function GRSPage() {
       } else {
         setMicError(t.micFailed);
       }
-    }
-  };
-
-  const stopRecording = async () => {
-    const recorder = recorderRef.current;
-    if (!recorder) return;
-    try {
-      setMicStatus("transcribing");
-      const samples = await recorder.stop();
-      const text = await transcribeLocally(samples, { language: lang === "bn" ? "bn" : "en" });
-      setTranscript(text);
-      setMicError("");
-    } catch (error) {
-      setMicStatus("error");
-      setMicError(
-        error instanceof SpeechError && error.code === "no_speech" ? t.micNoSpeech : t.micFailed
-      );
-    } finally {
-      recorderRef.current = null;
-      if (micStatus !== "error") setMicStatus("idle");
     }
   };
 
@@ -377,7 +410,15 @@ export default function GRSPage() {
    * here are always plain detail slots.
    */
   const setDetail = (id: string, value: string) => {
-    setDetails((previous) => ({ ...previous, [id]: value }));
+    const next = { ...details, [id]: value };
+    setDetails(next);
+    if (id !== "reference_available") return;
+    // "Yes" asks for the number at once instead of after another click.
+    const number = findMissingDetails({ ...form, details: next }).find((item) => item.id === "reference_number");
+    setQuestions((previous) => {
+      const others = previous.filter((item) => item.id !== "reference_number");
+      return number ? [...others, number] : others;
+    });
   };
 
   const generate = () => {
@@ -451,33 +492,31 @@ export default function GRSPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-6 print:hidden">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t.title}</h1>
-            <p className="mt-2 text-slate-600">{t.intro}</p>
-          </div>
+    <main className="page">
+      <div>
+        <header className="page-head print:hidden">
+          <h1>{t.title}</h1>
+          <p>{t.intro}</p>
         </header>
 
-        <section className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 print:hidden">
+        <section className="mb-6 rounded-2xl bg-emerald-100 p-5 text-emerald-900 print:hidden">
           <p>{t.privacy}</p>
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           <form
             onSubmit={(event) => {
               event.preventDefault();
               generate();
             }}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print:hidden"
+            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 print:hidden"
           >
             <label className="block text-sm font-semibold text-slate-800">
               {t.date} <span className="text-xs font-normal text-slate-500">({t.required})</span>
               <input
                 type="date"
                 value={incidentDate}
-                max={new Date().toISOString().slice(0, 10)}
+                max={localIsoDate()}
                 onChange={(event) => setIncidentDate(event.target.value)}
                 className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 font-normal"
               />
@@ -533,6 +572,7 @@ export default function GRSPage() {
                 <button
                   type="button"
                   onClick={() => (micStatus === "recording" ? void stopRecording() : void startRecording())}
+                  disabled={micStatus === "loading" || micStatus === "transcribing"}
                   aria-pressed={micStatus === "recording"}
                   aria-label={
                     micStatus === "recording"
@@ -546,17 +586,18 @@ export default function GRSPage() {
                       ? "border-red-600 bg-red-50 text-red-700"
                       : micStatus === "error"
                         ? "border-amber-600 bg-amber-50 text-amber-700"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 transition-colors"
                   }`}
                 >
                   {micStatus === "recording" ? (
                     <StopCircle size={18} />
+                  ) : micStatus === "loading" || micStatus === "transcribing" ? (
+                    <Loader2 size={18} className="animate-spin" />
                   ) : micStatus === "error" || micStatus === "idle" && micError ? (
                     <AlertCircle size={18} />
                   ) : (
                     <Mic size={18} />
                   )}
-                  {micStatus === "loading" && <Loader2 size={14} className="animate-spin" />}
                   <span className="sr-only">
                     {micStatus === "recording" ? t.micStop : micStatus === "loading" ? t.micLoading : t.mic}
                   </span>
@@ -564,14 +605,15 @@ export default function GRSPage() {
               </div>
               <p className="mt-1 text-xs text-slate-500">
                 {micStatus === "recording"
-                  ? t.micRecording
+                  ? `${t.micRecording} ${t.micRemaining.replace(
+                      "{seconds}",
+                      String(Math.ceil(micRemaining / 1000))
+                    )}`
                   : micStatus === "transcribing"
                     ? t.micTranscribing
                     : micStatus === "loading"
                       ? t.micLoading
-                      : micStatus === "error"
-                        ? micError || t.micFailed
-                        : t.mic}
+                      : t.mic}
               </p>
               {micError && (
                 <p role="alert" className="mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
@@ -591,7 +633,7 @@ export default function GRSPage() {
                     <button
                       type="button"
                       onClick={useTranscript}
-                      className="min-h-10 rounded-lg bg-indigo-700 px-3 py-1.5 text-sm font-medium text-white"
+                      className="btn-primary min-h-10 text-xs py-1.5 px-3"
                     >
                       {t.micUse}
                     </button>
@@ -645,7 +687,7 @@ export default function GRSPage() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-slate-900">{attachment.name}</p>
                         <p className="text-xs text-slate-600">
-                          {attachment.kind === "pdf" ? "PDF" : "ছবি"} · {formatBytes(attachment.size)}
+                          {attachment.kind === "pdf" ? "PDF" : t.image} · {formatBytes(attachment.size)}
                         </p>
                         <button
                           type="button"
@@ -684,7 +726,7 @@ export default function GRSPage() {
                             type="checkbox"
                             checked={attachment.includeText}
                             onChange={(event) => toggleAttachmentText(attachment.id, event.target.checked)}
-                            className="h-4 w-4 accent-indigo-700"
+                            className="h-4 w-4 accent-brand-700"
                           />
                           {t.includeText}
                         </label>
@@ -697,7 +739,7 @@ export default function GRSPage() {
 
             <button
               type="submit"
-              className="min-h-11 w-full rounded-lg bg-indigo-700 px-4 py-2 font-semibold text-white hover:bg-indigo-800"
+              className="btn-primary min-h-11 w-full"
             >
               {t.generate}
             </button>
@@ -717,7 +759,27 @@ export default function GRSPage() {
                 <h2 className="text-lg font-bold text-amber-900">{t.questionsTitle}</h2>
                 <p className="mt-1 text-sm text-amber-900">{t.questionsHint}</p>
                 <div className="mt-4 space-y-3">
-                  {questions.map((question) => (
+                  {questions.map((question) => question.options ? (
+                    <fieldset key={question.id}>
+                      <legend className="text-sm font-semibold text-slate-800">
+                        {lang === "bn" ? question.questionBn : question.questionEn}
+                      </legend>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {question.options.map((option) => (
+                          <label key={option.value} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm text-slate-800">
+                            <input
+                              type="radio"
+                              name={`detail-${question.id}`}
+                              checked={details[question.id] === option.value}
+                              onChange={() => setDetail(question.id, option.value)}
+                              className="h-4 w-4 accent-brand-700"
+                            />
+                            {lang === "bn" ? option.labelBn : option.labelEn}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ) : (
                     <label key={question.id} className="block text-sm font-semibold text-slate-800">
                       {lang === "bn" ? question.questionBn : question.questionEn}
                       <input
@@ -732,14 +794,14 @@ export default function GRSPage() {
                 <button
                   type="button"
                   onClick={generate}
-                  className="mt-4 min-h-11 w-full rounded-lg bg-indigo-700 px-4 py-2 font-semibold text-white"
+                  className="btn-primary mt-4 min-h-11 w-full"
                 >
                   {t.generate}
                 </button>
               </section>
             )}
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5">
               <h2 className="mb-3 text-xl font-bold text-slate-900">{t.draftTitle}</h2>
               {draft ? (
                 <>
@@ -752,9 +814,11 @@ export default function GRSPage() {
                     rows={18}
                     value={draftBody}
                     onChange={(event) => setDraftBody(event.target.value)}
-                    className="mt-3 w-full whitespace-pre-wrap rounded-lg border border-slate-300 px-3 py-2 text-sm leading-7"
+                    className="mt-3 w-full whitespace-pre-wrap rounded-lg border border-slate-300 px-3 py-2 text-sm leading-7 print:hidden"
                   />
-                  <p className="mt-1 text-xs text-slate-500">{t.draftHint}</p>
+                  {/* A textarea prints only the lines that are scrolled into view. */}
+                  <p className="mt-3 hidden whitespace-pre-wrap text-sm leading-7 print:block">{draftBody}</p>
+                  <p className="mt-1 text-xs text-slate-500 print:hidden">{t.draftHint}</p>
                   {draft.placeholders.length > 0 && (
                     <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">
                       {t.placeholders}: {draft.placeholders.join(", ")}
@@ -765,21 +829,21 @@ export default function GRSPage() {
                     <button
                       type="button"
                       onClick={copyDraft}
-                      className="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white"
+                      className="btn-primary"
                     >
                       {copied ? t.copied : t.copy}
                     </button>
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 font-medium"
+                      className="btn-secondary"
                     >
                       {t.print}
                     </button>
                     <button
                       type="button"
                       onClick={reset}
-                      className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 font-medium"
+                      className="btn-secondary"
                     >
                       {t.reset}
                     </button>
@@ -787,7 +851,7 @@ export default function GRSPage() {
                       href={draft.portalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 font-medium"
+                      className="btn-secondary"
                     >
                       {t.portal}
                     </a>

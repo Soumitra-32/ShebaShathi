@@ -10,15 +10,20 @@
     "intake": "What do you need?",
     "services": "Services",
     "wizard": "Passport preparation",
-    "fees": "Service fees",
-    "copilot": "Knowledge assistant",
+    "fees": "Fees",
+    "copilot": "Assistant",
     "redflag": "Check a fee",
-    "identity-check": "Document consistency check",
+    "identity-check": "Document check",
     "grs": "Complaint draft"
   },
   "common": {
+    "wholeNumber": "Enter a whole number only.",
+    "numberMin": "Enter {{value}} or more.",
+    "numberMax": "Enter {{value}} or less.",
     "language_bn": "বাংলা",
     "language_en": "English",
+    "switch_language": "Switch to Bangla",
+    "footer_role": "Independent civic assistant",
     "loading": "Loading…",
     "error": "Something went wrong. Please try again.",
     "retry": "Try again",
@@ -31,18 +36,22 @@
     "privacy_boundary": "This is an information guide only. Complete applications, payments, and final checks on the relevant official portal."
   },
   "home": {
-    "eyebrow": "Independent guidance for citizen services in Bangladesh",
     "title_line1": "Government services,",
     "title_line2": "clearly explained.",
-    "copy": "Prepare for birth registration, NID, e-Passport and driving licence applications with confidence. ShebaShathi BD brings required documents, procedural steps and official fee information together in clear language, with verification dates and direct links to government portals.",
-    "cta": "Find a service",
+    "copy": "See which documents you need, what it costs and what comes next, all in one place. Every fact carries its official source link and the date it was verified.",
     "cta_intake": "Ask the knowledge assistant",
     "cta_browse": "Browse all services",
-    "cta_sub": "Free to use · No account required",
-    "note": "Sourced from official portals · Verification dates included"
+    "trust_badge1": "6 Supported citizen services",
+    "trust_badge2": "Sourced from verified official portals",
+    "trust_badge3": "No account or identity numbers needed",
+    "quick_access_title": "Which service do you need?",
+    "tools_title": "Useful before and after you apply",
+    "tool_intake": "Describe what you need in your own words and get a list of documents and steps.",
+    "tool_fee": "Been asked for money? Compare it with the official fee.",
+    "tool_documents": "See whether names and dates match across two documents. Files stay on your device.",
+    "tool_complaint": "Write down what happened and get a complaint draft. You submit it yourself."
   },
   "intake": {
-    "eyebrow": "Guided checklist preparation",
     "title": "Tell us what you need, in your own words",
     "copy": "Write in Bangla, English, or Banglish. We will match the service and task, ask only what is missing, and build a checklist from verified sources.",
     "label": "Describe your situation",
@@ -105,7 +114,6 @@
     "ai_brief_source": "Generated from the verified checklist"
   },
   "services": {
-    "eyebrow": "Service directory",
     "title": "Which service do you need?",
     "intro": "See each service's official documents, steps and verification date. Always complete applications and final checks on the relevant official portal.",
     "loading": "Loading services…",
@@ -133,7 +141,7 @@
     "tasksIntro": "Choose the exact task. Each task gets its own source-dated phases and document checklist.",
     "choose": "Open guided checklist",
     "documents": "Documents this service may require",
-    "phases": "Phases for each task",
+    "taskCounts": "{{steps}} steps · {{documents}} possible documents",
     "printFull": "Print full service guide",
     "printHint": "The printout lists every task, its phases and the documents named in the verified guide. Confirm the latest details on the official portal.",
     "sourceCheck": "Official source check",
@@ -217,7 +225,6 @@
     "verified": "Verified"
   },
   "fees_page": {
-    "eyebrow": "Official fee schedule",
     "title": "Service fees in one place",
     "intro": "All published service fees are kept here, separate from the preparation guides. Amounts come only from the official sources shown with each fee, and the verification date is always visible.",
     "loading": "Loading the fee schedule…",
@@ -227,7 +234,6 @@
     "verified": "Verified on",
     "source": "Official source",
     "total": "Total",
-    "components": "Fee breakdown",
     "notes": "Notes",
     "unavailable": "Manual verification required — no verified fee schedule is available for this service yet.",
     "noRules": "No published fee rule is available for this service.",
@@ -236,7 +242,10 @@
     "serviceGuide": "Open the preparation guide",
     "scope": "What this covers",
     "empty": "No fee information is available.",
-    "disclaimer": "ShebaShathi BD is an independent citizen-help tool, not a government website. Confirm the current fee on the official portal before paying."
+    "disclaimer": "ShebaShathi BD is an independent citizen-help tool, not a government website. Confirm the current fee on the official portal before paying.",
+    "jump": "Go to a service",
+    "col_option": "What it is for",
+    "col_parts": "How it adds up"
   },
   "wizard": {
     "title": "Prepare for your passport",
@@ -282,6 +291,39 @@
     "fee_not_verified": "Fee schedule not verified—confirm on the official portal",
     "normal_note": "Normal passport fees and documents must be confirmed on the official portal; no estimated amounts are shown here."
   },
+  "errors": {
+    "network": "The service could not be reached. Check your connection and try again.",
+    "invalid": "Some of the information was not accepted. Check your answers and try again.",
+    "server": "Something went wrong on our side. Please try again in a moment."
+  },
+  "fees": {
+    "title": "Check a fee",
+    "intro": "Choose the service first, then compare the amount you were quoted with the official fee schedule.",
+    "privacy": "The calculation runs in your browser. The amount you enter is never sent to a server; only the published fee schedule is downloaded.",
+    "service": "Which service's fee do you want to check?",
+    "serviceHint": "Choose a service to see its fee calculation.",
+    "claimed": "Total amount you were quoted",
+    "claimedHint": "Enter the amount you were told to pay (optional).",
+    "officialTotal": "Official total fee",
+    "difference": "Difference",
+    "breakdown": "Fee breakdown",
+    "higher": "The amount you were quoted is higher than the published official total.",
+    "equal": "The amount you were quoted matches the published official total.",
+    "lower": "The amount you were quoted is lower than the published official total.",
+    "assumptions": "Assumptions",
+    "assumptionsDefault": "The conditions stated in the fee schedule are assumed to apply. If your situation differs, confirm on the official portal.",
+    "source": "Source",
+    "verified": "Verified",
+    "unavailable": "The fee schedule for this service has not been verified",
+    "unavailableDefault": "No verified fee schedule is available for this service, so no amount is shown. Check the official portal.",
+    "officialLink": "Go to the official portal",
+    "notPublished": "This combination is not in the published fee schedule.",
+    "loading": "Loading the fee schedule…",
+    "error": "Could not load the fee schedule. Please try again.",
+    "noThirdParty": "Delivery charges and third-party service fees are not included in this comparison.",
+    "offline": "Offline: showing the previously saved schedule. Confirm on the official portal before applying.",
+    "language": "বাংলা"
+  },
   "copilot": {
     "title": "Knowledge assistant",
     "intro": "Find answers from verified official sources, or describe your situation to prepare a document checklist. Select a service for the most reliable result.",
@@ -316,7 +358,7 @@
     "privacy": "Recent turns stay in this browser; no chat is stored.",
     "auto_scope": "Service is detected from your message; you can change it above.",
     "welcome": "Ask in Bangla, English or Banglish",
-    "welcome_copy": "I can explain documents, fees, steps and status meanings for e-Passport, birth registration, NID, driving licence and death registration. Every answer is checked against a dated official source before it is shown.",
+    "welcome_copy": "I can explain documents, fees, steps and status meanings for e-Passport, birth registration, NID, driving licence, death registration and land mutation. Every answer is checked against a dated official source before it is shown.",
     "you": "You",
     "assistant": "ShebaShathi AI",
     "suggested": "Try next:",

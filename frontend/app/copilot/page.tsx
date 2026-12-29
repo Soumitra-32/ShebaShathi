@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
 import {
   askCopilotChat,
   getServices,
@@ -10,8 +11,10 @@ import {
 } from "../../lib/api";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../lib/language";
-import { Bot, ClipboardCheck, Loader2, RotateCcw, Send, ShieldCheck, Sparkles, User } from "lucide-react";
+import { Bot, ClipboardCheck, RotateCcw, Send, ShieldCheck, User, ExternalLink } from "lucide-react";
 import IntakeCard from "../../components/intake-card";
+import { CopilotViewSync, INTAKE_HREF, type CopilotView } from "../../components/copilot-view-sync";
+import { errorKey } from "../../lib/errors";
 
 type Lang = "bn" | "en";
 
@@ -26,7 +29,7 @@ const officialLinks = {
   bn: [
     { category: "পাসপোর্ট", items: [
       { label: "সরকারি ই-পাসপোর্ট পোর্টাল", url: "https://www.epassport.gov.bd/" },
-      { label: "এই-পাসপোর্ট আবেদন নির্দেশনা", url: "https://epassport.gov.bd/instructions/instructions" },
+      { label: "ই-পাসপোর্ট আবেদন নির্দেশনা", url: "https://epassport.gov.bd/instructions/instructions" },
       { label: "পাসপোর্ট ফি তালিকা", url: "https://www.epassport.gov.bd/instructions/passport-fees" },
     ]},
     { category: "জাতীয় পরিচয়পত্র (NID)", items: [
@@ -37,15 +40,17 @@ const officialLinks = {
       { label: "BDRIS পোর্টাল", url: "https://bdris.gov.bd/" },
       { label: "জন্ম নিবন্ধন যাচাই (everify)", url: "https://everify.bdris.gov.bd" },
     ]},
-    { category: "জমি ও মাল্টিজারিফ", items: [
-      { label: "ভূমি অধিদপ্তর", url: "https://land.gov.bd/" },
-      { label: "ই-মিউটেশন পোর্টাল", url: "https://emorching.gov.bd/" },
+    { category: "জমি ও নামজারি", items: [
+      { label: "ভূমি মন্ত্রণালয়", url: "https://land.gov.bd/" },
+      { label: "ই-নামজারি পোর্টাল", url: "https://mutation.land.gov.bd/" },
     ]},
     { category: "অভিযোগ নিষ্পত্তি (GRS)", items: [
       { label: "GRS অভিযোগ পোর্টাল", url: "https://www.grs.gov.bd/complainWithoutLogin.do" },
     ]},
     { category: "ড্রাইভিং লাইসেন্স", items: [
-      { label: "BRTA ড্রাইভিং লাইসেন্স", url: "https://bsp.brta.gov.bd/drivingLicense" },
+      { label: "BRTA সার্ভিস পোর্টাল", url: "https://bsp.brta.gov.bd/" },
+      { label: "BRTA ড্রাইভিং লাইসেন্স", url: "https://brta.gov.bd/pages/static-pages/6922e0e7933eb65569e2919e" },
+      { label: "BRTA ফি তালিকা", url: "https://brta.gov.bd/pages/static-pages/6addd34265d13e4ec446546c" },
     ]},
   ],
   en: [
@@ -63,14 +68,16 @@ const officialLinks = {
       { label: "Birth record verification (everify)", url: "https://everify.bdris.gov.bd" },
     ]},
     { category: "Land and mutation", items: [
-      { label: "Department of Land Records", url: "https://land.gov.bd/" },
-      { label: "e-Mutation portal", url: "https://emorching.gov.bd/" },
+      { label: "Ministry of Land", url: "https://land.gov.bd/" },
+      { label: "e-Mutation portal", url: "https://mutation.land.gov.bd/" },
     ]},
     { category: "Grievance redress (GRS)", items: [
       { label: "GRS complaint portal", url: "https://www.grs.gov.bd/complainWithoutLogin.do" },
     ]},
     { category: "Driving licence", items: [
-      { label: "BRTA driving licence", url: "https://bsp.brta.gov.bd/drivingLicense" },
+      { label: "BRTA Service Portal", url: "https://bsp.brta.gov.bd/" },
+      { label: "BRTA driving licence", url: "https://brta.gov.bd/pages/static-pages/6922e0e7933eb65569e2919e" },
+      { label: "BRTA fee list", url: "https://brta.gov.bd/pages/static-pages/6addd34265d13e4ec446546c" },
     ]},
   ],
 };
@@ -78,23 +85,31 @@ const officialLinks = {
 function CitationList({ citations, title }: { citations: Citation[]; title: string }) {
   if (citations.length === 0) return null;
   return (
-    <details className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
-      <summary className="cursor-pointer font-semibold text-slate-700">
+    <details className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5 text-sm transition-all">
+      <summary className="cursor-pointer font-semibold text-emerald-900 select-none">
         {title} ({citations.length})
       </summary>
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-3 space-y-2.5">
         {citations.map((citation) => (
-          <li key={`${citation.url}-${citation.last_verified}-${citation.quote_snippet.slice(0, 24)}`}>
-            <a
-              href={citation.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-indigo-800 underline"
-            >
-              {citation.title}
-            </a>
-            <p className="mt-1 text-xs text-slate-500">✓ {citation.last_verified}</p>
-            <p className="mt-1 text-xs leading-5 text-slate-600">{citation.quote_snippet}</p>
+          <li
+            key={`${citation.url}-${citation.last_verified}-${citation.quote_snippet.slice(0, 24)}`}
+            className="rounded-lg bg-white border border-emerald-100 p-2.5 "
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <a
+                href={citation.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-emerald-800 hover:text-emerald-950 underline inline-flex items-center gap-1"
+              >
+                {citation.title}
+                <ExternalLink size={12} aria-hidden="true" />
+              </a>
+              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+                ✓ {citation.last_verified}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-5 text-slate-600 italic">“{citation.quote_snippet}”</p>
           </li>
         ))}
       </ul>
@@ -116,7 +131,11 @@ export default function CopilotPage() {
   const [loading, setLoading] = useState(false);
   const [wakingUp, setWakingUp] = useState(false);
   const [error, setError] = useState("");
-  const [mode, setMode] = useState<"chat" | "intake">("chat");
+  const [mode, setMode] = useState<CopilotView>("chat");
+  // Once opened, the checklist stays mounted so switching tabs keeps its answers.
+  const [intakeOpened, setIntakeOpened] = useState(false);
+  const router = useRouter();
+  const currentTurn = useRef(0);
   const nextId = useRef(1);
   const slowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -135,36 +154,42 @@ export default function CopilotPage() {
   }, []);
 
   useEffect(() => {
-    if (typeof scrollRef.current?.scrollTo === "function") {
-      scrollRef.current.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-    }
+    // Bring the latest question to the top, so its answer is read from the start.
+    const box = scrollRef.current;
+    const question = [...(box?.querySelectorAll<HTMLElement>("[data-role=user]") ?? [])].at(-1);
+    if (!box || !question || typeof box.scrollTo !== "function") return;
+    const top = box.scrollTop + question.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+    box.scrollTo({ top, behavior: "smooth" });
   }, [messages, loading, wakingUp]);
 
   useEffect(() => () => {
     if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
   }, []);
 
-  // Deep links such as /copilot#intake open the checklist preparation view.
+  // Links shared before the view moved into the query string used #intake.
   useEffect(() => {
-    const syncFromHash = () => {
-      if (window.location.hash === "#intake") setMode("intake");
-    };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
-  }, []);
+    if (window.location.hash === "#intake") router.replace(INTAKE_HREF, { scroll: false });
+  }, [router]);
 
   // Bring the checklist panel into view when the intake tab is opened.
   useEffect(() => {
     if (mode !== "intake") return;
+    setIntakeOpened(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("intake")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }, [mode]);
 
-  function changeMode(next: "chat" | "intake") {
-    setMode(next);
-    const url = next === "intake" ? "#intake" : `${window.location.pathname}${window.location.search}`;
-    window.history.replaceState(null, "", url);
+  // Next.js keeps useSearchParams in step with replaceState, which updates `mode`.
+  function changeMode(next: CopilotView) {
+    window.history.replaceState(null, "", next === "intake" ? INTAKE_HREF : "/copilot");
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next = mode === "chat" ? "intake" : "chat";
+    changeMode(next);
+    document.getElementById(`copilot-tab-${next}`)?.focus();
   }
 
   const selected = useMemo(
@@ -184,31 +209,45 @@ export default function CopilotPage() {
   async function send(text: string) {
     const question = text.trim();
     if (!question || loading) return;
+    const turn = ++currentTurn.current;
     setError("");
     setInput("");
     const history = messages.map(({ role, content }) => ({ role, content }));
-    setMessages((prev) => [...prev, { id: nextId.current++, role: "user", content: question }]);
+    const questionId = nextId.current++;
+    setMessages((prev) => [...prev, { id: questionId, role: "user", content: question }]);
     setLoading(true);
     // Free-tier backend may need ~60s to wake; say so before the user leaves.
     if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
     slowTimerRef.current = setTimeout(() => setWakingUp(true), 6_000);
     try {
-      const response = await askCopilotChat(question, history, currentLang, serviceId || undefined);
+      const response = await askCopilotChat(question, history, currentLang, serviceId || undefined, detected || undefined);
+      if (turn !== currentTurn.current) return;
       setMessages((prev) => [
         ...prev,
         { id: nextId.current++, role: "assistant", content: response.answer, response },
       ]);
       if (response.service_id) setDetected(response.service_id);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t("copilot.offline"));
+      if (turn !== currentTurn.current) return;
+      // Put the unanswered question back so it can be sent again unchanged.
+      setMessages((prev) => prev.filter((message) => message.id !== questionId));
+      setInput(question);
+      setError(t(errorKey(reason)));
     } finally {
-      setLoading(false);
-      setWakingUp(false);
-      if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
+      if (turn === currentTurn.current) stopWaiting();
     }
   }
 
+  function stopWaiting() {
+    setLoading(false);
+    setWakingUp(false);
+    if (slowTimerRef.current) clearTimeout(slowTimerRef.current);
+  }
+
   function reset() {
+    // A reply still on its way belongs to the old conversation.
+    currentTurn.current += 1;
+    stopWaiting();
     setMessages([]);
     setDetected(null);
     setError("");
@@ -222,39 +261,42 @@ export default function CopilotPage() {
       : null;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
-              <Sparkles size={14} aria-hidden="true" /> {t("copilot.ai_badge")}
-            </p>
-            <h1 className="text-3xl font-bold text-slate-900">{t("copilot.title")}</h1>
-            <p className="mt-2 max-w-2xl text-slate-600">{t("copilot.intro")}</p>
+    <main className="page">
+      <CopilotViewSync onChange={setMode} />
+      <div>
+        <header className="mb-2 flex flex-wrap items-start justify-between gap-x-4">
+          <div className="page-head !mb-5">
+            <h1>{t("copilot.title")}</h1>
+            <p>{t("copilot.intro")}</p>
+            <p className="!text-sm font-semibold">{t("copilot.ai_badge")}</p>
           </div>
           {mode === "chat" && messages.length > 0 && (
             <button
               type="button"
               onClick={reset}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              className="btn-secondary text-sm"
             >
-              <RotateCcw size={16} aria-hidden="true" /> {t("copilot.new_chat")}
+              <RotateCcw size={15} aria-hidden="true" /> {t("copilot.new_chat")}
             </button>
           )}
         </header>
 
         <div
           role="tablist"
+          onKeyDown={onTabKeyDown}
           aria-label={t("copilot.mode_label")}
-          className="mb-6 inline-flex w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:w-auto"
+          className="mb-6 inline-flex w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1  sm:w-auto"
         >
           <button
             type="button"
             role="tab"
+            id="copilot-tab-chat"
             aria-selected={mode === "chat"}
+            aria-controls="copilot-panel-chat"
+            tabIndex={mode === "chat" ? 0 : -1}
             onClick={() => changeMode("chat")}
             className={`inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition sm:flex-none ${
-              mode === "chat" ? "bg-indigo-700 text-white" : "text-slate-600 hover:bg-slate-100"
+              mode === "chat" ? "bg-brand-700 text-white " : "text-slate-600 hover:bg-slate-100"
             }`}
           >
             <Bot size={16} aria-hidden="true" /> {t("copilot.mode_chat")}
@@ -262,23 +304,28 @@ export default function CopilotPage() {
           <button
             type="button"
             role="tab"
+            id="copilot-tab-intake"
             aria-selected={mode === "intake"}
+            aria-controls="copilot-panel-intake"
+            tabIndex={mode === "intake" ? 0 : -1}
             onClick={() => changeMode("intake")}
             className={`inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition sm:flex-none ${
-              mode === "intake" ? "bg-indigo-700 text-white" : "text-slate-600 hover:bg-slate-100"
+              mode === "intake" ? "bg-brand-700 text-white " : "text-slate-600 hover:bg-slate-100"
             }`}
           >
             <ClipboardCheck size={16} aria-hidden="true" /> {t("copilot.mode_intake")}
           </button>
         </div>
 
-        {mode === "intake" && <IntakeCard embedded />}
+        <div id="copilot-panel-intake" role="tabpanel" aria-labelledby="copilot-tab-intake" hidden={mode !== "intake"}>
+          {(mode === "intake" || intakeOpened) && <IntakeCard embedded />}
+        </div>
 
-        {mode === "chat" && (
+        <div id="copilot-panel-chat" role="tabpanel" aria-labelledby="copilot-tab-chat" hidden={mode !== "chat"}>
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <section className="flex min-h-[560px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
+          <div className="min-w-0 lg:col-span-2">
+            <section className="flex flex-col sm:h-[80vh] sm:max-h-[760px] sm:min-h-[580px] overflow-hidden rounded-2xl border border-slate-200 bg-white ">
+              <div className="border-b border-slate-200 bg-slate-50/80 px-5 py-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <label htmlFor="service-scope" className="text-sm font-semibold text-slate-700">
                     {t("copilot.scope")}
@@ -290,7 +337,7 @@ export default function CopilotPage() {
                       setServiceId(event.target.value);
                       setDetected(null);
                     }}
-                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   >
                     <option value="">{t("copilot.general")}</option>
                     {services.map((service) => (
@@ -300,24 +347,24 @@ export default function CopilotPage() {
                     ))}
                   </select>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   {scopeName ? (
-                    <span className="rounded-full bg-indigo-100 px-2.5 py-1 font-semibold text-indigo-800">
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-semibold text-emerald-800">
                       {scopeName}
                     </span>
                   ) : (
                     <span>{t("copilot.auto_scope")}</span>
                   )}
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldCheck size={13} aria-hidden="true" /> {t("copilot.privacy")}
+                  <span className="inline-flex items-center gap-1 text-slate-500">
+                    <ShieldCheck size={13} aria-hidden="true" className="text-emerald-700" /> {t("copilot.privacy")}
                   </span>
                 </div>
               </div>
 
-              <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
+              <div ref={scrollRef} className="max-h-[65vh] min-h-[18rem] flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:max-h-none sm:min-h-0 sm:px-5" aria-live="polite">
                 {messages.length === 0 && (
-                  <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-                    <div className="mb-2 flex items-center gap-2 font-semibold text-indigo-900">
+                  <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+                    <div className="mb-2 flex items-center gap-2 font-semibold text-emerald-900">
                       <Bot size={18} aria-hidden="true" /> {t("copilot.welcome")}
                     </div>
                     <p className="text-sm leading-6 text-slate-700">{t("copilot.welcome_copy")}</p>
@@ -330,7 +377,7 @@ export default function CopilotPage() {
                           key={prompt}
                           type="button"
                           onClick={() => void send(prompt)}
-                          className="rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-left text-xs font-medium text-indigo-800 hover:bg-indigo-100"
+                          className="min-h-10 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-left text-sm font-medium text-emerald-800 hover:bg-emerald-100/70 transition-colors"
                         >
                           {prompt}
                         </button>
@@ -340,25 +387,25 @@ export default function CopilotPage() {
                 )}
 
                 {messages.map((message) => (
-                  <div key={message.id}>
+                  <div key={message.id} data-role={message.role} className="animate-fadeIn">
                     <div className={`flex items-start gap-2.5 ${message.role === "user" ? "flex-row-reverse" : ""}`}>
                       <span
-                        className={`mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-full ${
-                          message.role === "user" ? "bg-slate-700 text-white" : "bg-indigo-700 text-white"
+                        className={`mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-full text-white ${
+                          message.role === "user" ? "bg-slate-800" : "bg-brand-700"
                         }`}
                         aria-hidden="true"
                       >
                         {message.role === "user" ? <User size={16} /> : <Bot size={16} />}
                       </span>
-                      <div className={`min-w-0 ${message.role === "user" ? "text-right" : ""}`}>
-                        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <div className={`min-w-0 max-w-[85%] ${message.role === "user" ? "text-right" : ""}`}>
+                        <p className="mb-1 text-xs font-semibold text-slate-600">
                           {message.role === "user" ? t("copilot.you") : t("copilot.assistant")}
                         </p>
                         <div
-                          className={`inline-block max-w-full whitespace-pre-wrap rounded-2xl px-4 py-3 text-left text-[15px] leading-7 ${
+                          className={`inline-block max-w-full whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl px-4 py-3 text-left text-[15px] leading-7  ${
                             message.role === "user"
-                              ? "rounded-tr-sm bg-slate-700 text-white"
-                              : "rounded-tl-sm bg-slate-100 text-slate-800"
+                              ? "rounded-tr-xs bg-brand-700 text-white"
+                              : "rounded-tl-xs bg-white text-slate-800 border border-slate-200"
                           }`}
                         >
                           {message.content}
@@ -399,27 +446,41 @@ export default function CopilotPage() {
                 ))}
 
                 {loading && (
-                  <div className="flex items-center gap-2 text-sm text-slate-500">
-                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                    {t("copilot.loading")}
-                  </div>
-                )}
-                {loading && wakingUp && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                    {t("copilot.waking")}
+                  <div className="flex items-start gap-2.5 animate-fadeIn">
+                    <span className="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-700 text-white">
+                      <Bot size={16} />
+                    </span>
+                    <div>
+                      <p className="mb-1 text-xs font-semibold text-slate-600">
+                        {t("copilot.assistant")}
+                      </p>
+                      <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-xs border border-emerald-100 bg-emerald-50 px-4 py-3 text-slate-600">
+                        <span className="inline-flex gap-1 items-center">
+                          <span className="h-2 w-2 rounded-full bg-brand-700 pulse-dot-1" />
+                          <span className="h-2 w-2 rounded-full bg-brand-700 pulse-dot-2" />
+                          <span className="h-2 w-2 rounded-full bg-brand-700 pulse-dot-3" />
+                        </span>
+                        <span className="text-xs text-slate-500 font-medium">{t("copilot.loading")}</span>
+                      </div>
+                      {wakingUp && (
+                        <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 max-w-md">
+                          {t("copilot.waking")}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
 
               {lastSuggestions.length > 0 && !loading && (
-                <div className="flex flex-wrap gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3">
-                  <span className="py-1 text-xs font-semibold text-slate-500">{t("copilot.suggested")}</span>
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3">
+                  <span className="w-full text-sm font-semibold text-slate-600 sm:w-auto">{t("copilot.suggested")}</span>
                   {lastSuggestions.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       onClick={() => void send(prompt)}
-                      className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-800"
+                      className="min-h-10 rounded-full border border-slate-300 bg-white px-3.5 py-1 text-left text-sm font-medium text-slate-700 hover:border-emerald-300 hover:text-emerald-800 transition-colors"
                     >
                       {prompt}
                     </button>
@@ -432,7 +493,7 @@ export default function CopilotPage() {
                   event.preventDefault();
                   void send(input);
                 }}
-                className="border-t border-slate-200 p-3 sm:p-4"
+                className="border-t border-slate-200 p-3 sm:p-4 bg-white"
               >
                 <div className="flex items-end gap-2">
                   <label htmlFor="copilot-input" className="sr-only">
@@ -447,38 +508,39 @@ export default function CopilotPage() {
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === "Enter" && !event.shiftKey) {
+                      // Enter also confirms a word in Bangla input methods; do not send then.
+                      if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                         event.preventDefault();
                         void send(input);
                       }
                     }}
                     placeholder={t("copilot.placeholder")}
-                    className="min-h-11 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    className="min-h-11 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                     disabled={loading}
                   />
                   <button
                     type="submit"
                     disabled={loading || !input.trim()}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-700 px-4 py-2.5 font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
+                    className="btn-primary min-h-11 px-4 py-2.5"
                   >
                     <Send size={17} aria-hidden="true" />
                     <span className="hidden sm:inline">{loading ? t("copilot.loading") : t("copilot.ask")}</span>
                   </button>
                 </div>
-                <p className="mt-2 text-[11px] text-slate-500">{t("copilot.boundary")}</p>
+                <p className="mt-2 text-xs text-slate-500">{t("copilot.boundary")}</p>
                 {error && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-2 text-sm text-red-800">{error}</p>}
               </form>
             </section>
           </div>
 
           <aside className="lg:col-span-1">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="mb-3 text-lg font-bold text-slate-900">{t("copilot.links_title")}</h2>
-              <p className="mb-4 text-sm text-slate-600">{t("copilot.links_intro")}</p>
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 ">
+              <h2 className="mb-2 text-lg font-bold text-slate-900">{t("copilot.links_title")}</h2>
+              <p className="mb-4 text-xs text-slate-500 leading-relaxed">{t("copilot.links_intro")}</p>
               <div className="space-y-4">
                 {links.map((group) => (
                   <div key={group.category} className="space-y-1.5">
-                    <h3 className="text-sm font-semibold text-slate-800">{group.category}</h3>
+                    <h3 className="text-xs font-boldr text-emerald-900">{group.category}</h3>
                     <ul className="space-y-1">
                       {group.items.map((item) => (
                         <li key={item.url}>
@@ -486,9 +548,10 @@ export default function CopilotPage() {
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm text-indigo-700 underline hover:text-indigo-900"
+                            className="text-sm text-emerald-800 underline hover:text-emerald-950 inline-flex items-center gap-1"
                           >
                             {item.label}
+                            <ExternalLink size={11} aria-hidden="true" className="text-emerald-600" />
                           </a>
                         </li>
                       ))}
@@ -499,7 +562,7 @@ export default function CopilotPage() {
             </section>
           </aside>
         </div>
-        )}
+        </div>
       </div>
     </main>
   );
