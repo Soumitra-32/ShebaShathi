@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-29T09:39:50+00:00",
+  "checked_at": "2026-12-30T09:23:00+00:00",
   "interval_hours": 24,
-  "next_check": "2026-12-30T09:39:50+00:00",
+  "next_check": "2026-12-31T09:23:00+00:00",
   "services": {
     "epassport": {
-      "last_checked": "2026-12-29T09:39:33+00:00",
+      "last_checked": "2026-12-30T09:22:36+00:00",
       "status": "changed",
       "changed_urls": [
         "https://epassport.gov.bd/instructions/instructions"
@@ -16,32 +16,33 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://epassport.gov.bd/instructions/instructions": "8056ef9a98f6b1a8aed8fb1156b790fd22dd7061209782356be6c3c810e51621"
+        "https://epassport.gov.bd/instructions/instructions": "5979c5ca7c285f596eb056876e170484fc4e9d64144b31f6221c5445a08b0e54"
       }
     },
     "birth_registration": {
-      "last_checked": "2026-12-29T09:39:41+00:00",
+      "last_checked": "2026-12-30T09:22:46+00:00",
       "status": "partial",
       "changed_urls": [],
       "unreachable_urls": [
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100",
+        "https://orgbdr.gov.bd/pages/static-pages/6922db5f933eb65569e09bfd",
+        "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88",
+        "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"
       ],
       "skipped_urls": [
-        "https://bdris.gov.bd/",
-        "https://bdris.gov.bd/br/application",
-        "https://bdris.gov.bd/br/correction",
-        "https://bdris.gov.bd/application/print",
-        "https://bdris.gov.bd/br/reprint/add",
-        "https://bdris.gov.bd/br/application/status"
+        "https://bdris.gov.bd/"
       ],
       "pending_review": true,
       "hashes": {
         "https://everify.bdris.gov.bd": "26913969572ff9701bec292a759f51641282fe65bed9dc1e790d988a99ddc33b",
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065"
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065",
+        "https://orgbdr.gov.bd/pages/static-pages/6922db5f933eb65569e09bfd": "",
+        "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88": "",
+        "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e": ""
       }
     },
     "nid": {
-      "last_checked": "2026-12-29T09:39:42+00:00",
+      "last_checked": "2026-12-30T09:22:49+00:00",
       "status": "changed",
       "changed_urls": [
         "https://ecs.gov.bd/"
@@ -56,47 +57,54 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://ecs.gov.bd/": "6cef5e5eb241cea32424c780faaa907a110e77d06cc2c179bae6fe01f05027ae"
+        "https://ecs.gov.bd/": "0aca8e94208e332278d0a399128c5f81b7b01ee63afc38a71b3c1d2f622dc847"
       }
     },
     "driving_licence": {
-      "last_checked": "2026-12-29T09:39:47+00:00",
+      "last_checked": "2026-12-30T09:22:55+00:00",
       "status": "changed",
       "changed_urls": [
-        "https://bsp.brta.gov.bd/drivingLicense",
-        "https://bsp.brta.gov.bd/",
-        "https://bsp.brta.gov.bd/feeCalculator"
+        "https://bsp.brta.gov.bd/"
       ],
-      "unreachable_urls": [],
+      "unreachable_urls": [
+        "https://brta.gov.bd/pages/static-pages/6922e0e7933eb65569e2919e",
+        "https://brta.gov.bd/pages/static-pages/6addd34265d13e4ec446546c",
+        "https://brta.gov.bd/pages/static-pages/6922dbe0933eb65569e0d26a",
+        "https://brta.gov.bd/pages/static-pages/6922e12b933eb65569e2aa50"
+      ],
       "skipped_urls": [],
       "pending_review": true,
       "hashes": {
-        "https://bsp.brta.gov.bd/drivingLicense": "33273788881fb6a77db0559ae309176acb28985508e540fb6279af57fa609ac0",
-        "https://bsp.brta.gov.bd/": "ce541ae8f5f0d913fa88e04628433f3164b35366167cea82c782926fca598a07",
-        "https://bsp.brta.gov.bd/feeCalculator": "96cd1ad69260543c169be4640512f1a196a01c851da06bb9688a3d0a7e6a2c55"
+        "https://brta.gov.bd/pages/static-pages/6922e0e7933eb65569e2919e": "",
+        "https://bsp.brta.gov.bd/": "67a9416c4a50cadaffa6e8b6cb6947d590b430c0c9172ccef91aaa7917f21a95",
+        "https://brta.gov.bd/pages/static-pages/6addd34265d13e4ec446546c": "",
+        "https://brta.gov.bd/pages/static-pages/6922dbe0933eb65569e0d26a": "",
+        "https://brta.gov.bd/pages/static-pages/6922e12b933eb65569e2aa50": ""
       }
     },
     "death_registration": {
-      "last_checked": "2026-12-29T09:39:50+00:00",
+      "last_checked": "2026-12-30T09:23:00+00:00",
       "status": "partial",
       "changed_urls": [],
       "unreachable_urls": [
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100"
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100",
+        "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88",
+        "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"
       ],
       "skipped_urls": [
-        "https://bdris.gov.bd/dr/application",
-        "https://bdris.gov.bd/dr/correction",
-        "https://bdris.gov.bd/dr/reprint/add"
+        "https://bdris.gov.bd/"
       ],
       "pending_review": true,
       "hashes": {
         "https://everify.bdris.gov.bd/UDRNVerification": "26913969572ff9701bec292a759f51641282fe65bed9dc1e790d988a99ddc33b",
-        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065"
+        "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065",
+        "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88": "",
+        "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e": ""
       }
     },
     "land_mutation": {
       "last_checked": "2026-12-29T09:39:50+00:00",
-      "status": "unchanged",
+      "status": "not_checked",
       "changed_urls": [],
       "unreachable_urls": [],
       "skipped_urls": [
