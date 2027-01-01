@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-31T09:29:13+00:00",
+  "checked_at": "2027-01-01T09:49:54+00:00",
   "interval_hours": 24,
-  "next_check": "2027-01-01T09:29:13+00:00",
+  "next_check": "2027-01-02T09:49:54+00:00",
   "services": {
     "epassport": {
-      "last_checked": "2026-12-31T09:28:46+00:00",
+      "last_checked": "2027-01-01T09:49:28+00:00",
       "status": "changed",
       "changed_urls": [
         "https://epassport.gov.bd/instructions/instructions"
@@ -16,25 +16,26 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://epassport.gov.bd/instructions/instructions": "c82e98edcc5c34c92c1d82c04aefb22cbebed3565d524738df43cc90c7ae7350"
+        "https://epassport.gov.bd/instructions/instructions": "a48ea3fee84e9db53cd6a6ca1237d61997e036374cb62315e042b25d7785778c"
       }
     },
     "birth_registration": {
-      "last_checked": "2026-12-31T09:28:57+00:00",
-      "status": "partial",
+      "last_checked": "2027-01-01T09:49:42+00:00",
+      "status": "unreachable",
       "changed_urls": [],
       "unreachable_urls": [
+        "https://bdris.gov.bd/",
         "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100",
         "https://orgbdr.gov.bd/pages/static-pages/6922db5f933eb65569e09bfd",
         "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88",
         "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"
       ],
       "skipped_urls": [
-        "https://bdris.gov.bd/"
+        "https://everify.bdris.gov.bd"
       ],
       "pending_review": true,
       "hashes": {
-        "https://everify.bdris.gov.bd": "26913969572ff9701bec292a759f51641282fe65bed9dc1e790d988a99ddc33b",
+        "https://bdris.gov.bd/": "",
         "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065",
         "https://orgbdr.gov.bd/pages/static-pages/6922db5f933eb65569e09bfd": "",
         "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88": "",
@@ -42,7 +43,7 @@
       }
     },
     "nid": {
-      "last_checked": "2026-12-31T09:29:01+00:00",
+      "last_checked": "2027-01-01T09:49:44+00:00",
       "status": "changed",
       "changed_urls": [
         "https://ecs.gov.bd/"
@@ -57,11 +58,11 @@
       ],
       "pending_review": true,
       "hashes": {
-        "https://ecs.gov.bd/": "05fcaa16e39b5f6403cbc2c035f63ca440b9342580cc0abf21b0873bb10d2eef"
+        "https://ecs.gov.bd/": "860405c9bd6f2cc47e45d5049536bd1ecf97121992404c74682615dcfbff1af0"
       }
     },
     "driving_licence": {
-      "last_checked": "2026-12-31T09:29:08+00:00",
+      "last_checked": "2027-01-01T09:49:51+00:00",
       "status": "changed",
       "changed_urls": [
         "https://bsp.brta.gov.bd/"
@@ -76,27 +77,28 @@
       "pending_review": true,
       "hashes": {
         "https://brta.gov.bd/pages/static-pages/6922e0e7933eb65569e2919e": "",
-        "https://bsp.brta.gov.bd/": "1f6a6c5bb556af4c580b237d15a52e923025a91d68a5846065cf952a1a45d330",
+        "https://bsp.brta.gov.bd/": "73ddf0c5fee6a731aa091c0063b5e2d7300bba78b022b807974e49605adaf382",
         "https://brta.gov.bd/pages/static-pages/6addd34265d13e4ec446546c": "",
         "https://brta.gov.bd/pages/static-pages/6922dbe0933eb65569e0d26a": "",
         "https://brta.gov.bd/pages/static-pages/6922e12b933eb65569e2aa50": ""
       }
     },
     "death_registration": {
-      "last_checked": "2026-12-31T09:29:13+00:00",
-      "status": "partial",
+      "last_checked": "2027-01-01T09:49:54+00:00",
+      "status": "unreachable",
       "changed_urls": [],
       "unreachable_urls": [
+        "https://bdris.gov.bd/",
         "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100",
         "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88",
         "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e"
       ],
       "skipped_urls": [
-        "https://bdris.gov.bd/"
+        "https://everify.bdris.gov.bd/UDRNVerification"
       ],
       "pending_review": true,
       "hashes": {
-        "https://everify.bdris.gov.bd/UDRNVerification": "26913969572ff9701bec292a759f51641282fe65bed9dc1e790d988a99ddc33b",
+        "https://bdris.gov.bd/": "",
         "https://orgbdr.gov.bd/pages/static-pages/6922df21933eb65569e20100": "c8ca2f16d1641f8f91b84bd61a5a9a11ed4089942b82df57f80888ff3b83d065",
         "https://orgbdr.gov.bd/pages/notices/6b2a657ad7cdce8ebe6f6d88": "",
         "https://orgbdr.gov.bd/pages/static-pages/6922e065933eb65569e26d6e": ""
